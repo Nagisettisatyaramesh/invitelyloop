@@ -28,3 +28,6 @@ next-env.d.ts
 /test-results/
 /.next-dev/
 /.next-prod/
+
+# Local database (npm run db:migrate)
+/data/

@@ -24,7 +24,9 @@ const OCCASION_OF_GROUP: Record<Template["group"], Occasion> = {
 // Older links used one tab per group.
 const LEGACY_OCCASIONS: Record<string, Occasion> = { telugu: "wedding", engagement: "wedding", housewarming: "celebration" };
 
-export const PUBLIC_TEMPLATES = TEMPLATES;
+// The built-in designs in gallery order (Telugu designs first). The live gallery, with the
+// admin's switches and designs, comes from the server (src/server/catalog.ts).
+export const PUBLIC_TEMPLATES = [...TEMPLATES].sort((left, right) => Number(right.tradition === "hindu-telugu") - Number(left.tradition === "hindu-telugu"));
 
 export const CATALOG_STYLES = STYLES.filter(style => PUBLIC_TEMPLATES.some(template => styleOf(template) === style));
 
@@ -70,5 +72,5 @@ export function matchingTemplates({ type, faith, style, q, opening }: Filters, c
     const occasionLabel = OCCASIONS.find(([value]) => value === occasion)?.[1];
     const scope = [template.name, template.caption, template.blurb, template.key, template.group, template.state, occasionLabel, tradition, design].join(" ").toLowerCase();
     return words.every(word => scope.includes(word));
-  }).sort((left, right) => Number(right.tradition === "hindu-telugu") - Number(left.tradition === "hindu-telugu"));
+  });
 }

@@ -163,6 +163,7 @@
 /* Header: share the preview (main action) beside continuing to an account draft. */
 .headerActions { display: flex; align-items: center; gap: 8px; }
 .headerActions :is(a, button) { display: inline-flex; align-items: center; gap: 7px; }
+.saveState { color: var(--muted); font-size: .82rem; white-space: nowrap; }
 
 /* Share the preview: the link, copy, WhatsApp and open. */
 .shareDialog {
@@ -180,7 +181,7 @@
 .shareActions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .shareActions :is(a, button) { display: inline-flex; align-items: center; gap: 7px; }
 @media (max-width: 640px) {
-  .headerActions > :first-child { display: none; } /* phones: the one main action */
+  .headerActions > :not(:last-child) { display: none; } /* phones: the one main action (Save, or Share) */
 }
 
 /* Date and time shown the way an invitation writes it, with the browser's picker over it. */

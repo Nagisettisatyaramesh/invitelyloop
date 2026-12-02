@@ -1,5 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+// Better Auth's session cookie (with the __Secure- prefix on https). Only its presence is
+// checked here; every page checks the session itself.
+const hasSession = (req: NextRequest) =>
+  Boolean(req.cookies.get("better-auth.session_token")?.value || req.cookies.get("__Secure-better-auth.session_token")?.value);
+
 const ROOT = (process.env.NEXT_PUBLIC_ROOT_DOMAIN || "localhost:3000").toLowerCase();
 const RESERVED = new Set(["www", "app", "api", "admin", "mail"]);
 
@@ -26,9 +31,9 @@ export async function middleware(req: NextRequest) {
     return NextResponse.rewrite(url);
   }
 
-  // The dashboard needs a session. Without the cookie, go straight to sign-in; with one, the
-  // backend checks it on every request and the dashboard sends stale sessions to /login.
-  if (pathname.startsWith("/dashboard") && !req.cookies.get("session")?.value) {
+  // The dashboard and admin need a session. Without the cookie, go straight to sign-in; with
+  // one, every page checks the session itself (src/server/session.ts).
+  if ((pathname.startsWith("/dashboard") || pathname.startsWith("/admin")) && !hasSession(req)) {
     const url = req.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";

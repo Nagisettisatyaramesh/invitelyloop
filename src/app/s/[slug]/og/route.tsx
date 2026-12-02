@@ -1,20 +1,21 @@
 import { ImageResponse } from "next/og";
-import { publicInvite } from "@/lib/backend/server";
+import { guestFromLink } from "@/lib/guest-link";
+import { inviteForGuests } from "@/server/invites";
 import { displayTitle } from "@/lib/themes";
 import { normalizeConfig } from "@/lib/invite-config";
 import { longDate } from "@/lib/format";
 import { language } from "@/lib/languages";
 import type { EventType } from "@/lib/types";
 
-// The card WhatsApp and social apps show when the link is pasted. With ?g=<guest token> it
-// reads "Exclusive invitation for <guest>", so every guest's preview is personal.
+// The card WhatsApp and social apps show when the link is pasted. With ?g=<guest name> it
+// reads "Invitation for <guest>" (the name the host wrote into that guest's link). Only for a
+// published invitation: anything else gets the plain card.
 export async function GET(req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const g = new URL(req.url).searchParams.get("g");
-  const found = await publicInvite(slug, g);
-  const data = found?.invite;
-  const c = data?.published ? normalizeConfig(data.config, data.event_type as EventType) : null;
-  const guestName = c ? (found?.guest?.name ?? "") : "";
+  const found = await inviteForGuests(slug, null);
+  const c = found ? normalizeConfig(found.row.config, found.row.eventType as EventType) : null;
+  const guestName = c ? (guestFromLink(g ?? undefined)?.name.slice(0, 60) ?? "") : "";
 
   const colors = c?.theme.colors ?? { bg: "#0e2521", bgDeep: "#081a17", ink: "#f3ebdb", inkDim: "#c9bfa9", accent: "#d9be82", accentDeep: "#b4964f" };
   const title = (c && displayTitle(c)) || "You are invited";
@@ -41,7 +42,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
       >
         <div style={{ display: "flex", width: 420, height: 2, background: colors.accent, opacity: 0.7 }} />
         {guestName ? (
-          <div style={{ display: "flex", fontSize: 26, marginTop: 36, color: colors.accent, letterSpacing: 6, textTransform: "uppercase" }}>{`Exclusive invitation for ${guestName}`}</div>
+          <div style={{ display: "flex", fontSize: 26, marginTop: 36, color: colors.accent, letterSpacing: 6, textTransform: "uppercase" }}>{`Invitation for ${guestName}`}</div>
         ) : null}
         <div style={{ display: "flex", fontSize: title.length > 24 ? 84 : 112, fontStyle: "italic", marginTop: guestName ? 26 : 44, lineHeight: 1.05 }}>{title}</div>
         {headline ? <div style={{ display: "flex", fontSize: 34, marginTop: 22, color: colors.inkDim }}>{headline}</div> : null}

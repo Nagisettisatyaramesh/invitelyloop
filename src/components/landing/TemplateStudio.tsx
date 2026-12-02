@@ -16,6 +16,7 @@ import { StudioQuickStart } from "./StudioQuickStart";
 import { DateTimeField } from "./DateTimeField";
 import { SecondLanguageFields } from "./SecondLanguageFields";
 import shared from "@/app/landing.module.css";
+import { createInvite, saveInvite } from "@/app/dashboard/actions";
 
 const defaultOpeningOptions = {
   mandapam: ["Illustrated envelope", "Open a wax-sealed envelope against the template artwork."],
@@ -36,8 +37,16 @@ const fields = [
 const editFields: Record<string, string> = { names: "name1", eyebrow: "eyebrow", headline: "headline", subline: "subline", crest: "crest" };
 
 
-export function TemplateStudio({ template, sample, signedIn }: { template: Template; sample: InviteConfig; signedIn: boolean }) {
-  const [draft, setDraft] = useState<Record<string, string>>({});
+// A saved invitation being edited (from the host dashboard); without it, a visitor trying a
+// design, whose edits are kept in this browser until they save.
+export type SavedInvite = { id: string; draft: Record<string, string>; slug: string; published: boolean };
+
+export function TemplateStudio({ template, sample, signedIn, saved }: { template: Template; sample: InviteConfig; signedIn: boolean; saved?: SavedInvite }) {
+  const [draft, setDraft] = useState<Record<string, string>>(saved?.draft ?? {});
+  const [saveState, setSaveState] = useState<"" | "saving" | "saved" | "unsaved">("");
+  const [saveError, setSaveError] = useState("");
+  const [liveSlug, setLiveSlug] = useState(saved?.slug ?? "");
+  const autoSaved = useRef(false);
   const [tab, setTab] = useState<"start" | "details" | "design" | "share" | "rsvps">("start");
   const [mobileView, setMobileView] = useState<"edit" | "preview">("edit");
   const [guestName, setGuestName] = useState("");
@@ -71,17 +80,26 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
   const latest = useRef(previewMessage);
 
   useEffect(() => {
+    if (saved) return; // a saved invitation starts from what was saved
     try {
       // Edits are kept in this browser between visits, not just for the open tab.
-      const saved = localStorage.getItem(draftKey(template.key)) ?? sessionStorage.getItem(draftKey(template.key));
-      if (saved) {
-        const data = JSON.parse(saved);
+      const stored = localStorage.getItem(draftKey(template.key)) ?? sessionStorage.getItem(draftKey(template.key));
+      if (stored) {
+        const data = JSON.parse(stored);
         if (data && typeof data === "object") {
-          setDraft(Object.fromEntries(Object.entries(data).filter((entry): entry is [string, string] => typeof entry[1] === "string")));
+          const kept = Object.fromEntries(Object.entries(data).filter((entry): entry is [string, string] => typeof entry[1] === "string"));
+          setDraft(kept);
+          // Back from signing in to save (?save=1): save these edits now, once.
+          if (signedIn && new URLSearchParams(location.search).get("save") === "1" && !autoSaved.current) {
+            autoSaved.current = true;
+            saveNew(kept);
+          }
         }
       }
     } catch { /* A draft can still be edited with storage disabled. */ }
-  }, [template.key]);
+    // saveNew only reads stable values (template, router); this runs once per design.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [template.key, saved, signedIn]);
 
   useEffect(() => {
     latest.current = previewMessage;
@@ -111,6 +129,7 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
 
   function saveDraft(next: Record<string, string>) {
     setDraft(next);
+    if (saved) { setSaveState("unsaved"); return; }
     try {
       localStorage.setItem(draftKey(template.key), JSON.stringify(next));
       sessionStorage.setItem(draftKey(template.key), JSON.stringify(next)); // read by the draft flow after sign-in
@@ -124,9 +143,11 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
   const shareDialog = useRef<HTMLDialogElement>(null);
   const [origin, setOrigin] = useState("");
   useEffect(() => setOrigin(location.origin), []);
-  const previewLink = `${origin}/templates/${template.key}?embed=1&d=${encodeDraft(draft)}`;
+  // A published invitation is shared at its own address; otherwise the link carries the edits.
+  const previewLink = saved?.published && liveSlug ? `${origin}/s/${liveSlug}` : `${origin}/templates/${template.key}?embed=1&d=${encodeDraft(draft)}`;
   // The guest's own link: the invitation with this guest's name and ceremonies.
-  const guestLink = `${previewLink}${guestName.trim() ? `&g=${encodeURIComponent(guestName.trim())}` : ""}${access?.events?.length ? `&c=${access.events.join(",")}` : ""}`;
+  const guestQuery = [guestName.trim() ? `g=${encodeURIComponent(guestName.trim())}` : "", access?.events?.length ? `c=${access.events.join(",")}` : ""].filter(Boolean).join("&");
+  const guestLink = guestQuery ? `${previewLink}${previewLink.includes("?") ? "&" : "?"}${guestQuery}` : previewLink;
   // The link-preview image follows the edits once typing pauses, not on every key.
   const ogNow = `/templates/${template.key}/og?d=${encodeDraft(draft)}${guestName.trim() ? `&g=${encodeURIComponent(guestName.trim().slice(0, 60))}` : ""}`;
   const [ogImage, setOgImage] = useState(ogNow);
@@ -179,11 +200,32 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
       requestAnimationFrame(() => document.getElementById(invalidWhatsApp ? "studio-whatsapp" : "studio-upi")?.focus());
       return;
     }
-    try {
-      sessionStorage.setItem(draftKey(template.key), JSON.stringify(draft));
-      const target = `/dashboard/new?template=${encodeURIComponent(template.key)}`;
-      router.push(signedIn ? target : `/login?next=${encodeURIComponent(target)}`);
-    } catch { setStorageError(true); }
+    setSaveError("");
+    if (saved) {
+      setSaveState("saving");
+      void saveInvite(saved.id, draft).then((result) => {
+        if (result.ok) { setSaveState("saved"); setLiveSlug(result.slug); router.refresh(); }
+        else { setSaveState("unsaved"); setSaveError(result.error); }
+      });
+      return;
+    }
+    if (!signedIn) {
+      // Sign in, then come back here and save: the edits wait in this browser meanwhile.
+      try { localStorage.setItem(draftKey(template.key), JSON.stringify(draft)); } catch { setStorageError(true); return; }
+      router.push(`/login?next=${encodeURIComponent(`/templates/${template.key}/customize?save=1`)}`);
+      return;
+    }
+    saveNew(draft);
+  }
+
+  // A new invitation from these edits, then on to it in the dashboard.
+  function saveNew(edits: Record<string, string>) {
+    setSaveState("saving");
+    void createInvite(template.key, edits).then((result) => {
+      if (!result.ok) { setSaveState(""); setSaveError(result.error); return; }
+      try { localStorage.removeItem(draftKey(template.key)); sessionStorage.removeItem(draftKey(template.key)); } catch { /* nothing kept */ }
+      router.push(`/dashboard/${result.id}`);
+    });
   }
 
   // A fixed short list: picking a palette never reorders the tiles under the pointer.
@@ -205,11 +247,14 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
     <main className={`${shared.page} ${styles.studio}`}>
       <header className={styles.header}>
         <div className={`${shared.shell} ${styles.headerInner}`}>
-          <Link href={`/templates/${template.key}`}><ArrowLeft size={16} /> Back to sample</Link>
+          {saved
+            ? <Link href="/dashboard"><ArrowLeft size={16} /> Your invitations</Link>
+            : <Link href={`/templates/${template.key}`}><ArrowLeft size={16} /> Back to sample</Link>}
           <h1>{template.name}</h1>
           <div className={styles.headerActions}>
-            {FEATURES.accounts && <button type="button" className={shared.secondary} onClick={continueToDraft}>Continue to draft</button>}
-            <button type="button" className={shared.primary} onClick={() => setShareOpen(true)}><Link2 size={16} aria-hidden="true" /> Share preview</button>
+            {saveState && <span className={styles.saveState} role="status">{saveState === "saving" ? "Saving…" : saveState === "saved" ? "Saved" : "Unsaved changes"}</span>}
+            <button type="button" className={FEATURES.accounts ? shared.secondary : shared.primary} onClick={() => setShareOpen(true)}><Link2 size={16} aria-hidden="true" /> Share preview</button>
+            {FEATURES.accounts && <button type="button" id="studio-save" className={shared.primary} onClick={continueToDraft} disabled={saveState === "saving"}>{saved ? "Save" : signedIn ? "Save invitation" : "Sign in to save"}</button>}
           </div>
         </div>
         <div className={styles.mobileSwitch} role="group" aria-label="Studio view">
@@ -230,7 +275,8 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
           <a className={shared.secondary} href={previewLink} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" /> Open</a>
         </div>
       </dialog>
-      {storageError && <p className={styles.error} role="alert">Enable session storage to carry your changes into a draft.</p>}
+      {storageError && <p className={styles.error} role="alert">Allow this site to store data in your browser, so your changes are kept while you sign in.</p>}
+      {saveError && <p className={styles.error} role="alert">{saveError}</p>}
       <div className={`${shared.shell} ${styles.workspace}`} data-mobile-view={mobileView}>
         <section className={styles.canvas} aria-label="Live invitation preview">
           <div className={styles.canvasBar}>
@@ -366,7 +412,7 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
                   catch { setNotice("Clipboard unavailable. You can open the message in WhatsApp."); }
                 }}>Copy message</button>
                 <a className={shared.secondary} target="_blank" rel="noopener noreferrer" href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}>Open WhatsApp</a>
-                {FEATURES.accounts && <button type="button" className={shared.primary} onClick={continueToDraft}>Continue to draft</button>}
+                {FEATURES.accounts && <button type="button" className={shared.primary} onClick={continueToDraft}>{saved ? "Save" : "Save invitation"}</button>}
               </div>
             </div>
           ) : tab === "rsvps" ? (

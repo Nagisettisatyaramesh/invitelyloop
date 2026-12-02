@@ -4,8 +4,6 @@
   "private": true,
   "scripts": {
     "dev": "node scripts/dev.mjs all",
-    "dev:web": "node scripts/dev.mjs web",
-    "dev:api": "node scripts/dev.mjs api",
     "preview": "node scripts/dev.mjs preview",
     "build": "next build",
     "start": "next start",
@@ -13,13 +11,17 @@
     "typecheck": "tsc --noEmit",
     "e2e:pages": "node scripts/e2e/crawl.mjs",
     "e2e:guest": "node scripts/e2e/guest.mjs",
-    "e2e:editor": "node scripts/e2e/editor.mjs",
-    "e2e:cache": "node scripts/e2e/cache.mjs"
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node scripts/db-migrate.mjs",
+    "e2e:accounts": "node scripts/e2e/accounts.mjs"
   },
   "dependencies": {
+    "@libsql/client": "^0.18.0",
     "@types/canvas-confetti": "^1.9.0",
     "@vercel/analytics": "^2.0.1",
+    "better-auth": "^1.7.29",
     "canvas-confetti": "^1.9.4",
+    "drizzle-orm": "^0.45.4",
     "gsap": "^3.15.0",
     "jsqr": "^1.4.0",
     "lottie-web": "^5.13.0",
@@ -29,6 +31,7 @@
     "qrcode": "^1.5.4",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
+    "server-only": "^0.0.1",
     "sharp": "^0.34.5"
   },
   "devDependencies": {
@@ -38,6 +41,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "agentation": "^3.1.2",
+    "drizzle-kit": "^0.31.11",
     "playwright": "1.65.0",
     "tailwindcss": "^4.1.4",
     "typescript": "^5.8.3"

@@ -11,8 +11,6 @@ import styles from "./templates.module.css";
 import { QuickPreview } from "@/components/landing/QuickPreview";
 import type { Template } from "@/lib/templates";
 
-const allTemplates = matchingTemplates(catalogFilters({}));
-
 function pushFilter(href: string) {
   if (href !== window.location.pathname + window.location.search) {
     window.history.pushState(null, "", href);
@@ -25,13 +23,15 @@ function followFilter(event: MouseEvent<HTMLAnchorElement>) {
   pushFilter(event.currentTarget.pathname + event.currentTarget.search);
 }
 
-export function CatalogGallery({ artwork }: { artwork: { key: string; thumbnail: ReactNode }[] }) {
+// `artwork`: every design in the gallery, in order (from the server, with the admin's switches).
+export function CatalogGallery({ artwork }: { artwork: { template: Template; thumbnail: ReactNode }[] }) {
+  const allTemplates = artwork.map(({ template }) => template);
   const [preview, setPreview] = useState<Template | null>(null);
   const searchParams = useSearchParams();
   const filters = catalogFilters(Object.fromEntries(searchParams));
   const query = catalogQuery(filters);
-  const visible = new Set(matchingTemplates(filters).map(template => template.key));
-  const thumbnails = new Map(artwork.map(({ key, thumbnail }) => [key, thumbnail]));
+  const visible = new Set(matchingTemplates(filters, allTemplates).map(template => template.key));
+  const thumbnails = new Map(artwork.map(({ template, thumbnail }) => [template.key, thumbnail]));
 
   function applyFilters(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

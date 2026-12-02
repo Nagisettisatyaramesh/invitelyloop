@@ -127,8 +127,11 @@ export const MANDAPAM_ARTWORK_LABELS: Record<MandapamArtwork, string> = {
 };
 
 // Only artwork uploaded to our own backend may be used as an uploaded opening scene.
+// Files admins upload (src/app/files/[name]/route.ts): /files/<24 letters and digits>.<type>.
+export const UPLOADED_FILE = /^\/files\/[A-Za-z0-9]{24}\.(jpg|png|webp)$/;
+
 export function uploadedArtwork(value: unknown): string | undefined {
-  return typeof value === "string" && /^\/api\/v1\/invitely\/files\/photos\/[A-Za-z0-9-]+\/[A-Za-z0-9]{24}\.(jpg|png|webp|gif)$/.test(value) ? value : undefined;
+  return typeof value === "string" && UPLOADED_FILE.test(value) ? value : undefined;
 }
 
 // The image behind the illustrated opening: an uploaded one, or one of the bundled scenes.

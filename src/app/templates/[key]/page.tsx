@@ -1,32 +1,33 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { TEMPLATES, sampleFromTemplate, templateByKey } from "@/lib/templates";
+import { TEMPLATES, sampleFromTemplate } from "@/lib/templates";
 import { Invitation } from "@/components/invite/Invitation";
 import { TemplatePreview } from "@/components/landing/TemplatePreview";
 import { decodeDraft, previewFromDraft } from "@/lib/template-draft";
 import { displayTitle } from "@/lib/themes";
-import { catalogFilters, catalogQuery, PUBLIC_TEMPLATES, matchingTemplates, type CatalogParams } from "../catalog";
+import { catalogFilters, catalogQuery, matchingTemplates, type CatalogParams } from "../catalog";
 import { BRAND } from "@/lib/brand";
+import { guestFromLink } from "@/lib/guest-link";
+import { catalogTemplate, publicTemplates } from "@/server/catalog";
 
 // `d`: a visitor's own edits from the studio, shared as a preview link (see encodeDraft).
 // `g` and `c`: the guest the link was made for, and the ceremonies they are invited to.
 type Params = { params: Promise<{ key: string }>; searchParams: Promise<CatalogParams & { d?: string; g?: string; c?: string }> };
 
-function guestFromLink(name?: string, ceremonies?: string) {
-  const clean = typeof name === "string" ? name.replace(/[\u0000-\u001f]/g, "").trim().slice(0, 100) : "";
-  const events = typeof ceremonies === "string" ? ceremonies.split(",").filter(key => /^[\w-]{1,40}$/.test(key)).slice(0, 12) : [];
-  return clean || events.length ? { name: clean, token: "", events: events.length ? events : undefined } : null;
-}
 
-// Prebuild the illustrated collection.
+// Prebuild the built-in designs; ones admins add render on first visit (dynamicParams). Admin
+// changes refresh these pages at once (revalidatePath), and at most a minute later otherwise.
 export const revalidate = 60;
+export const dynamicParams = true;
+// A design still being made (an admin's draft) is not shown here; admins preview it in the
+// template admin.
 
 export function generateStaticParams() {
   return TEMPLATES.map(t => ({ key: t.key }));
 }
 
 export async function generateMetadata({ params, searchParams }: Params): Promise<Metadata> {
-  const template = templateByKey((await params).key);
+  const template = await catalogTemplate((await params).key);
   const draft = decodeDraft((await searchParams).d);
   if (template && draft) {
     // A shared invitation reads as the family's own, in WhatsApp's link preview too.
@@ -45,7 +46,7 @@ export async function generateMetadata({ params, searchParams }: Params): Promis
 }
 
 export default async function TemplatePage({ params, searchParams }: Params) {
-  const template = templateByKey((await params).key);
+  const template = await catalogTemplate((await params).key);
   if (!template) notFound();
   const queryParams = await searchParams;
   const draft = decodeDraft(queryParams.d);
@@ -57,7 +58,7 @@ export default async function TemplatePage({ params, searchParams }: Params) {
 
   const filters = catalogFilters(queryParams);
   const query = catalogQuery(filters);
-  const catalog = PUBLIC_TEMPLATES;
+  const catalog = await publicTemplates();
   const filtered = matchingTemplates(filters, catalog);
   const collection = filtered.some(item => item.key === template.key) ? filtered : catalog;
   const index = collection.findIndex(item => item.key === template.key);

@@ -13,11 +13,11 @@ const EMAIL = process.env.E2E_EMAIL || "admin@example.com";
 const browser = await launch();
 const host = await browser.newContext();
 const hp = await signIn(host, EMAIL);
-// The signed-in person's first invitation, so every dashboard page has something to show.
-const invites = await hp.evaluate(async () => (await fetch("/api/v1/invitely/invites")).json());
+// The signed-in person's invitations (from the dashboard), so their pages are visited too.
+await hp.goto(`${BASE}/dashboard`);
+const ids = await hp.$$eval('a[href^="/dashboard/"]', (as) => [...new Set(as.map((a) => a.getAttribute("href")))]);
+const published = await hp.$$eval("li", (cards) => cards.filter((c) => c.textContent.includes("Live")).flatMap((c) => [...c.querySelectorAll('a[href^="/s/"]')].map((a) => a.getAttribute("href"))));
 await hp.close();
-const first = Array.isArray(invites) ? invites[0] : null;
-const published = Array.isArray(invites) ? invites.filter((i) => i.published).map((i) => `/s/${i.slug}`) : [];
 
 const pub = [
   "/", "/templates", "/templates?type=wedding", "/templates?type=birthday", "/templates?type=corporate", "/templates?q=zzz",
@@ -26,8 +26,7 @@ const pub = [
   "/login", "/privacy", "/terms", "/icons", "/this-page-does-not-exist",
   ...published,
 ];
-const sections = ["", "/edit", "/guests", "/rsvps", "/checklist", "/budget", "/vendors", "/timeline", "/notes", "/team", "/documents", "/accommodation", "/transport", "/day", "/communication", "/more", "/checkin"];
-const priv = ["/dashboard", "/dashboard/new", "/admin/templates", ...(first ? sections.map((s) => `/dashboard/${first.id}${s}`) : [])];
+const priv = ["/dashboard", ...ids.slice(0, 2), "/admin", "/admin/hosts", "/admin/invites", "/admin/templates", "/admin/templates/editor", "/admin/log"];
 
 let problems = 0;
 async function visit(ctx, path, viewport) {

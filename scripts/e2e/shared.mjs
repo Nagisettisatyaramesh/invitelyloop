@@ -1,5 +1,5 @@
-// Shared pieces of the end-to-end crawls: one headless browser, sign-in through the real
-// magic-link flow, and the page checks. Run them against `npm run preview` (a production
+// Shared pieces of the end-to-end crawls: one headless browser, the test sign-in, and the
+// page checks. Run them against `npm run preview` (a production
 // build), not the dev server: dev mode compiles each page on first visit and uses far more
 // memory.
 import { chromium } from "playwright";
@@ -9,8 +9,6 @@ import { fileURLToPath } from "node:url";
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 export const BASE = (process.env.BASE || "http://localhost:3000").replace(/\/$/, "");
-// Where `npm run dev` / `npm run dev:api` writes the API's output, sign-in links included.
-const LOG = process.env.API_LOG || path.join(root, "backend", "data", "api.log");
 
 export function outDir(name) {
   const dir = process.argv[2] || path.join(root, "test-results", name);
@@ -28,23 +26,12 @@ export function templateKeys() {
   return [...src.matchAll(/^    key: "([a-z0-9-]+)"/gm)].map((m) => m[1]);
 }
 
-// Signs in like a person would: asks for a link, then opens the link the API logged.
-export async function signIn(ctx, email) {
+// Signs in through the test sign-in (the server must run with E2E_LOGIN=on), as an admin
+// unless `admin: false`, so every page can be visited.
+export async function signIn(ctx, email, { admin = true } = {}) {
   const p = await ctx.newPage();
-  await p.goto(BASE + "/login", { waitUntil: "networkidle" });
-  await p.fill("#email", email);
-  await p.getByRole("button", { name: /sign-in link/ }).click();
-  await p.getByText("Check your email").waitFor();
-  let link;
-  for (let i = 0; i < 20 && !link; i++) {
-    await p.waitForTimeout(250);
-    const found = [...readFileSync(LOG, "utf8").replace(/\x1b\[[0-9;]*m/g, "").matchAll(/verify_url=(\S+)/g)].pop();
-    link = found?.[1];
-  }
-  if (!link) throw new Error(`No sign-in link found in ${LOG}. Is the API running through npm run dev or dev:api?`);
-  await p.goto(link.replace(/^https?:\/\/[^/]+/, BASE));
-  for (let i = 0; i < 40 && p.url().includes("/auth/verify"); i++) await p.waitForTimeout(400);
-  if (p.url().includes("/login")) throw new Error("Sign-in failed: the link was rejected.");
+  const res = await p.goto(`${BASE}/api/test-login?email=${encodeURIComponent(email)}${admin ? "&admin=1" : ""}&next=/dashboard`);
+  if (!res || res.status() >= 400) throw new Error(`Test sign-in failed (${res?.status()}). Start the server with E2E_LOGIN=on.`);
   return p;
 }
 
@@ -67,7 +54,8 @@ export function pageChecks(p) {
       for (const img of document.querySelectorAll("img")) if (img.complete && img.naturalWidth === 0 && img.src) out.push("BROKEN-IMG " + img.src.slice(0, 100));
       for (const el of document.querySelectorAll("h1,h2,h3,button,a,label,p")) {
         const s = getComputedStyle(el);
-        if (el.scrollWidth > el.clientWidth + 2 && s.overflow === "hidden" && s.textOverflow !== "ellipsis" && el.clientWidth > 0) {
+        // (Text 1 px wide or tall is hidden for screen readers on purpose, not clipped.)
+        if (el.scrollWidth > el.clientWidth + 2 && s.overflow === "hidden" && s.textOverflow !== "ellipsis" && el.clientWidth > 1 && el.clientHeight > 1) {
           out.push(`CLIPPED <${el.tagName.toLowerCase()}> "${el.textContent.trim().slice(0, 40)}"`);
         }
       }
@@ -110,6 +98,8 @@ export function pageChecks(p) {
         if (!frame) continue;
         // Cells tiling a grid frame (stat tiles split by hairlines) meet its edges on purpose.
         if (el.parentElement === frame && (fs.display === "grid" || fs.display === "flex") && frame.children.length > 1) continue;
+        // A frame that scrolls sideways (a wide table on a phone) shows its content cut at the edge on purpose.
+        if ((fs.overflowX === "auto" || fs.overflowX === "scroll") && frame.scrollWidth > frame.clientWidth) continue;
         const f = frame.getBoundingClientRect();
         const inner = { top: f.top + px(fs.borderTopWidth), bottom: f.bottom - px(fs.borderBottomWidth), left: f.left + px(fs.borderLeftWidth), right: f.right - px(fs.borderRightWidth) };
         // Something as big as its frame is a background or a fill, not a box inside it.
