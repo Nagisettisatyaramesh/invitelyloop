@@ -6,6 +6,8 @@ import { currentUser } from "@/server/session";
 import * as invites from "@/server/invites";
 import type { Failure } from "@/server/invites";
 import { headers } from "next/headers";
+import { eq } from "drizzle-orm";
+import { getDb, schema } from "@/server/db";
 
 // Every action checks on the server who is signed in and that they may manage the invitation
 // (src/server/invites.ts); nothing the browser sends is trusted for that.
@@ -55,6 +57,18 @@ export async function deleteInvite(id: string) {
   const result = await invites.deleteInvite(user, id);
   if (result.ok) refresh();
   return result;
+}
+
+// A host deletes their own account: their invitations first (so none stays live without a
+// host), then the account, its sign-ins and sessions (the database cascades those).
+export async function deleteMyAccount() {
+  const user = await currentUser();
+  if (!user) return signedOut;
+  const db = getDb();
+  await db.delete(schema.invites).where(eq(schema.invites.ownerId, user.id));
+  await getAuth().api.signOut({ headers: await headers() }).catch(() => null);
+  await db.delete(schema.user).where(eq(schema.user.id, user.id));
+  redirect("/login?deleted=1");
 }
 
 export async function signOut() {

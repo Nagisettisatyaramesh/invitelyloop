@@ -40,8 +40,12 @@
 }
 .headerInner { display: grid; grid-template-columns: 1fr auto 1fr; min-height: 68px; align-items: center; gap: 20px; }
 .headerInner > .brand { justify-self: start; }
-.headerInner > .headerCta { justify-self: end; background: #302822; border-radius: 99px; min-height: 44px; padding-inline: 17px; font-size: .88rem; font-weight: 600; }
-.headerInner > .headerCta:hover { background: #4c3e34; }
+.headerEnd { justify-self: end; display: flex; align-items: center; gap: 6px; }
+.headerSignIn { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 14px; border-radius: 99px; color: var(--ink-2); font-size: .88rem; font-weight: 600; white-space: nowrap; }
+.headerSignIn:hover { color: var(--clay-dark); background: #f1ebe3; }
+.nav .navSignIn { display: none; }
+.headerEnd > .headerCta { white-space: nowrap; background: #302822; border-radius: 99px; min-height: 44px; padding-inline: 17px; font-size: .88rem; font-weight: 600; }
+.headerEnd > .headerCta:hover { background: #4c3e34; }
 .brand { display: inline-flex; align-items: center; min-height: 44px; font: 720 1.35rem/1 var(--display); letter-spacing: -.045em; white-space: nowrap; }
 .brandMark { display: inline-block; width: 1.2em; height: auto; margin-inline: .035em -.03em; vertical-align: -.1em; }
 .nav { display: flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid #e2d7cc; border-radius: 99px; background: #f1ebe3; color: var(--ink-2); font-size: .86rem; font-weight: 550; }
@@ -581,20 +585,26 @@
   .previewDevice { margin-top: 0; }
   .previewStage { min-height: 440px; padding-block: 32px; }
 }
-@media (max-width: 800px) {
-  .hero { column-gap: 24px; }
-  .hero h1 { font-size: clamp(2.65rem, 5.8vw, 4rem); }
+/* The header's links, Sign in and the main button need about 850px in one row; below that
+   they move into the menu. */
+@media (max-width: 960px) {
   .nav { display: none; position: absolute; top: 100%; inset-inline: 0; background: var(--paper); border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 10px 24px; box-shadow: 0 8px 14px #46321a0e; }
   .nav[data-open=true] { display: grid; gap: 3px; }
   .nav a { justify-content: start; min-height: 44px; }
+  .nav .navSignIn { display: inline-flex; margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0; padding-top: 4px; }
+  .headerSignIn { display: none; }
   .headerInner { grid-template-columns: minmax(0, 1fr) auto auto; }
   .menu { display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; border: 1px solid #d2c6b9; border-radius: 6px; cursor: pointer; }
+}
+@media (max-width: 800px) {
+  .hero { column-gap: 24px; }
+  .hero h1 { font-size: clamp(2.65rem, 5.8vw, 4rem); }
 }
 @media (max-width: 650px) {
   .shell { width: calc(100% - 36px); }
   .headerInner { min-height: 65px; gap: 8px; }
   .brand { font-size: 1.125rem; }
-  .headerInner > .headerCta { font-size: .82rem; padding-inline: 11px; }
+  .headerEnd > .headerCta { font-size: .82rem; padding-inline: 11px; }
   .hero { grid-template-columns: 1fr; grid-template-areas: "copy" "preview" "designs"; grid-template-rows: auto; padding-block: 30px 26px; gap: 16px; }
   .heroDesigns { margin-top: 0; padding-top: 12px; }
   .hero h1 { font-size: clamp(2.65rem, 10vw, 4.35rem); margin-top: 10px; }
@@ -926,5 +936,5 @@
 
 @media (max-width: 380px) {
   .headerInner { width: calc(100% - 24px); gap: 6px; }
-  .headerInner > .headerCta { font-size: .78rem; padding-inline: 8px; }
+  .headerEnd > .headerCta { font-size: .78rem; padding-inline: 8px; }
 }

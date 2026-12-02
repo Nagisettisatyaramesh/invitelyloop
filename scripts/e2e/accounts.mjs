@@ -33,6 +33,31 @@ const watch = (page) => {
 };
 
 try {
+  // ---- Hosts can find sign-in: the header on wide screens, the menu on phones, the footer
+  {
+    const ctx = await desktop();
+    const page = await ctx.newPage();
+    await page.goto(`${BASE}/`);
+    const headerLink = page.locator("header").getByRole("link", { name: "Sign in", exact: true });
+    check(await headerLink.isVisible(), "the home page header has a Sign in link");
+    check(await page.locator("footer").getByRole("link", { name: "Sign in" }).count() === 1, "the footer has a Sign in link");
+    await headerLink.click();
+    await page.waitForURL(/\/login$/);
+    check(await page.getByRole("button", { name: "Continue with Google" }).isVisible(), "Sign in opens the Google sign-in page");
+    const robots = await page.request.get(`${BASE}/robots.txt`);
+    check(/Disallow: \/dashboard/.test(await robots.text()), "robots.txt keeps the dashboard out of search");
+    const map = await page.request.get(`${BASE}/sitemap.xml`);
+    check(map.status() === 200 && (await map.text()).includes("/templates/jaipur-haveli"), "the sitemap lists the designs");
+    await ctx.close();
+    const small = await phone();
+    const p2 = await small.newPage();
+    await p2.goto(`${BASE}/templates`);
+    await p2.getByRole("button", { name: "Open navigation" }).click();
+    check(await p2.locator("#landing-navigation").getByRole("link", { name: "Sign in" }).isVisible(), "on a phone, Sign in is in the menu");
+    check(await p2.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "the phone header does not overflow");
+    await small.close();
+  }
+
   // ---- A visitor customizes a design, then signs in to save it
   const hostCtx = await desktop();
   const hp = await hostCtx.newPage();
@@ -173,6 +198,15 @@ try {
   check(res.status() === 403, "a banned host cannot sign in again");
   await ap.goto(`${BASE}/admin/log`);
   check(await ap.getByText("Banned").first().isVisible(), "the activity log records it");
+
+  // ---- A host deletes their own account (asked twice) and is signed out
+  await op.goto(`${BASE}/dashboard`);
+  await op.getByRole("button", { name: "Delete my account", exact: true }).click();
+  await op.getByRole("button", { name: "Delete my account for good" }).click();
+  await op.waitForURL(/\/login\?deleted=1/);
+  check(await op.getByText("Your account and its invitations were deleted.").isVisible(), "deleting your own account says so");
+  await op.goto(`${BASE}/dashboard`);
+  check(/\/login/.test(op.url()), "and it is signed out");
 
   // ---- Admin: delete the host; their invitations go with them
   await ap.goto(`${BASE}/admin/hosts?q=${host}`);

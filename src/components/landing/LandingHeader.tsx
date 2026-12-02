@@ -59,8 +59,14 @@ export function LandingHeader({ createHref, activePage }: { createHref: string; 
             const href = current ? "/templates" : onHome ? anchor : `/${anchor}`;
             return <a key={anchor} href={href} aria-current={current ? "page" : onHome && section === anchor ? "location" : undefined} onClick={() => setOpen(false)}>{label}</a>;
           })}
+          {/* On phones the bar has no room for it: it is the menu's last item instead. */}
+          <Link href="/login" className={styles.navSignIn} onClick={() => setOpen(false)}>Sign in</Link>
         </nav>
-        <Link href={createHref} className={`${styles.primary} ${styles.headerCta}`}>{createHref === "/templates" ? "Browse templates" : "Create an invitation"}</Link>
+        <div className={styles.headerEnd}>
+          {/* Signed-in hosts land on their invitations (the sign-in page sends them on). */}
+          <Link href="/login" className={styles.headerSignIn}>Sign in</Link>
+          <Link href={createHref} className={`${styles.primary} ${styles.headerCta}`}>{createHref === "/templates" ? "Browse templates" : "Create an invitation"}</Link>
+        </div>
         <button ref={trigger} type="button" className={styles.menu} aria-expanded={open} aria-controls="landing-navigation"
           aria-label={open ? "Close navigation" : "Open navigation"} onClick={() => setOpen(value => !value)}>
           {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}

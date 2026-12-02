@@ -11,6 +11,7 @@ import { listInvites } from "@/server/invites";
 import { catalogTemplate } from "@/server/catalog";
 import { requireUser } from "@/server/session";
 import { InviteActions } from "./InviteActions";
+import { DeleteAccount } from "./DeleteAccount";
 
 export default async function Dashboard() {
   const user = await requireUser("/dashboard");
@@ -55,6 +56,7 @@ export default async function Dashboard() {
           })}
         </ul>
       )}
+      <DeleteAccount email={user.email} invitations={rows.length} />
     </main>
   );
 }

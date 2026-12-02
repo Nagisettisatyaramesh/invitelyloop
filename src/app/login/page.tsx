@@ -15,8 +15,8 @@ const ERRORS: Record<string, string> = {
   access_denied: "Google sign-in was cancelled. Try again when you are ready.",
 };
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
-  const { next: rawNext, error } = await searchParams;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string; deleted?: string }> }) {
+  const { next: rawNext, error, deleted } = await searchParams;
   const next = safeNext(rawNext);
   if (await currentUser()) redirect(next);
   const message = error ? ERRORS[error.toLowerCase()] ?? ERRORS[error.toLowerCase().includes("ban") ? "banned" : ""] ?? "Sign-in did not work. Please try again." : "";
@@ -27,6 +27,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <div className={styles.signInCard}>
           <h1>Sign in</h1>
           <p>Save your invitations, publish them at their own address, and come back to edit them any time.</p>
+          {deleted && !message && <p className={styles.notice} role="status">Your account and its invitations were deleted.</p>}
           {message && <p className={styles.error} role="alert">{message}</p>}
           {googleConfigured()
             ? <GoogleButton next={next} />
