@@ -1,7 +1,8 @@
-import { count, eq, gte, and, sum } from "drizzle-orm";
+import { count, eq, gte, sum } from "drizzle-orm";
 import styles from "@/app/app.module.css";
 import { getDb, schema } from "@/server/db";
 import { METRICS, type Metric } from "@/server/stats";
+import { openToGuests } from "@/server/invites";
 import { requireAdmin } from "@/server/session";
 
 const LABELS: Record<Metric, string> = { signups: "Sign-ups", invites_created: "Invitations made", invites_published: "Published", guest_opens: "Guest opens" };
@@ -13,7 +14,7 @@ export default async function AdminOverview() {
   const [[hosts], [invites], [live], [opens], rows] = await Promise.all([
     db.select({ n: count() }).from(schema.user),
     db.select({ n: count() }).from(schema.invites),
-    db.select({ n: count() }).from(schema.invites).where(and(eq(schema.invites.published, true), eq(schema.invites.takenDown, false))),
+    db.select({ n: count() }).from(schema.invites).innerJoin(schema.user, eq(schema.user.id, schema.invites.ownerId)).where(openToGuests),
     db.select({ n: sum(schema.dailyStats.count) }).from(schema.dailyStats).where(eq(schema.dailyStats.metric, "guest_opens")),
     db.select().from(schema.dailyStats).where(gte(schema.dailyStats.date, days.at(-1)!)),
   ]);

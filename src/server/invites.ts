@@ -122,10 +122,18 @@ export async function deleteInvite(user: SignedIn, id: string): Promise<Result> 
 
 // The invitation at /s/<slug>: published and not taken down, for anyone. Its host and admins
 // also see it before publishing (marked as a preview), so they can check the real address.
-export async function inviteForGuests(slug: string, viewer: SignedIn | null): Promise<{ row: InviteRow; preview: boolean } | null> {
-  const [row] = await getDb().select().from(schema.invites).where(eq(schema.invites.slug, slug.toLowerCase())).limit(1);
-  if (!row) return null;
-  if (row.published && !row.takenDown) return { row, preview: false };
-  if (viewer && (viewer.id === row.ownerId || viewer.isAdmin)) return { row, preview: true };
+// What guests can open: published, not taken down, and its host not banned. A ban hides the
+// host's invitations without changing them, so lifting the ban brings them back, and an
+// admin's own take-down stays as it was.
+export const openToGuests = and(eq(schema.invites.published, true), eq(schema.invites.takenDown, false), eq(schema.user.banned, false));
+
+export async function inviteForGuests(slug: string, viewer: SignedIn | null): Promise<{ row: InviteRow; preview: boolean; ownerBanned: boolean } | null> {
+  const [found] = await getDb().select({ row: schema.invites, ownerBanned: schema.user.banned }).from(schema.invites)
+    .innerJoin(schema.user, eq(schema.user.id, schema.invites.ownerId))
+    .where(eq(schema.invites.slug, slug.toLowerCase())).limit(1);
+  if (!found) return null;
+  const { row, ownerBanned } = found;
+  if (row.published && !row.takenDown && !ownerBanned) return { row, preview: false, ownerBanned };
+  if (viewer && (viewer.id === row.ownerId || viewer.isAdmin)) return { row, preview: true, ownerBanned };
   return null;
 }

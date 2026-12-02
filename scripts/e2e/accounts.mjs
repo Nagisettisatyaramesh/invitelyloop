@@ -196,6 +196,18 @@ try {
   check(/\/login/.test(hp.url()), "a banned host is signed out");
   res = await hp.goto(`${BASE}/api/test-login?email=${host}`);
   check(res.status() === 403, "a banned host cannot sign in again");
+  res = await gp.goto(`${BASE}/s/${slug}`);
+  check(res.status() === 404, "a banned host's published invitation is unavailable to guests");
+  await ap.goto(`${BASE}/admin/invites?q=${slug}`);
+  check(await ap.locator("tr", { hasText: slug }).getByText("Host banned").isVisible(), "the admin list marks it Host banned");
+  await ap.goto(`${BASE}/admin/hosts?q=${host}`);
+  await ap.locator("tr", { hasText: host }).getByRole("button", { name: "Unban" }).click();
+  await ap.locator("tr", { hasText: host }).getByRole("button", { name: "Ban" }).waitFor();
+  res = await gp.goto(`${BASE}/s/${slug}`);
+  check(res.status() === 200, "unbanning brings the invitation back");
+  await ap.locator("tr", { hasText: host }).getByRole("button", { name: "Ban" }).click();
+  await ap.locator("tr", { hasText: host }).getByRole("button", { name: "Ban and sign out" }).click();
+  await ap.locator("tr", { hasText: host }).getByText("Banned").waitFor();
   await ap.goto(`${BASE}/admin/log`);
   check(await ap.getByText("Banned").first().isVisible(), "the activity log records it");
 

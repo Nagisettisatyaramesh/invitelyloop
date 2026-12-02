@@ -18,7 +18,7 @@ export default async function AdminInvites({ searchParams }: { searchParams: Pro
   const q = ((await searchParams).q ?? "").trim().slice(0, 100);
   const pattern = `%${q.replace(/[%_]/g, "")}%`;
   const rows = await getDb()
-    .select({ invite: schema.invites, email: schema.user.email })
+    .select({ invite: schema.invites, email: schema.user.email, banned: schema.user.banned })
     .from(schema.invites).innerJoin(schema.user, eq(schema.user.id, schema.invites.ownerId))
     .where(q ? or(like(schema.invites.slug, pattern), like(schema.user.email, pattern)) : undefined)
     .orderBy(desc(schema.invites.updatedAt)).limit(200);
@@ -30,13 +30,13 @@ export default async function AdminInvites({ searchParams }: { searchParams: Pro
           <thead><tr><th>Invitation</th><th>Host</th><th>Status</th><th>Updated</th><th>Actions</th></tr></thead>
           <tbody>
             {rows.length === 0 && <tr><td colSpan={5} className={styles.muted}>No invitations{q ? " match that search" : " yet"}.</td></tr>}
-            {rows.map(({ invite: row, email }) => {
+            {rows.map(({ invite: row, email, banned }) => {
               const title = displayTitle(normalizeConfig(row.config, row.eventType as EventType)) || "Untitled";
               return (
                 <tr key={row.id}>
                   <td><strong>{title}</strong><br /><span className={styles.muted}>/s/{row.slug} · {row.templateKey}</span></td>
                   <td>{email}</td>
-                  <td>{row.takenDown ? <span className={styles.badge} data-tone="bad">Taken down</span> : row.published ? <span className={styles.badge} data-tone="good">Live</span> : <span className={styles.badge}>Draft</span>}</td>
+                  <td>{row.takenDown ? <span className={styles.badge} data-tone="bad">Taken down</span> : banned && row.published ? <span className={styles.badge} data-tone="bad" title="Hidden from guests while its host is banned">Host banned</span> : row.published ? <span className={styles.badge} data-tone="good">Live</span> : <span className={styles.badge}>Draft</span>}</td>
                   <td>{row.updatedAt.toLocaleDateString("en-IN", { day: "numeric", month: "short" })}</td>
                   <td className={styles.actions}>
                     <a className={styles.button} href={`/s/${row.slug}`} target="_blank" rel="noopener">Open</a>

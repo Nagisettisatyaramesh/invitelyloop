@@ -48,7 +48,7 @@ export default async function PublicInvite({ params, searchParams }: Params) {
   const { g, c: ceremonies } = await searchParams;
   const found = await load(slug);
   if (!found) notFound();
-  const { row, preview } = found;
+  const { row, preview, ownerBanned } = found;
   const config = normalizeConfig(row.config, row.eventType as EventType);
   return (
     <>
@@ -56,7 +56,7 @@ export default async function PublicInvite({ params, searchParams }: Params) {
       {preview ? (
         // Only its host (or an admin) gets here before it is published.
         <p role="status" style={{ position: "fixed", insetInline: 12, top: "calc(12px + env(safe-area-inset-top))", zIndex: 80, margin: "0 auto", width: "fit-content", maxWidth: "calc(100% - 24px)", padding: "8px 16px", borderRadius: 99, background: "#23211fe6", color: "#fffefb", font: "500 .85rem/1.4 system-ui, sans-serif", textAlign: "center" }}>
-          {row.takenDown ? "Taken down: guests cannot open this." : "Preview: guests cannot open this until you publish it."}{" "}
+          {row.takenDown ? "Taken down: guests cannot open this." : ownerBanned ? "Its host is banned: guests cannot open this." : "Preview: guests cannot open this until you publish it."}{" "}
           <Link href="/dashboard" style={{ textDecoration: "underline" }}>Your invitations</Link>
         </p>
       ) : <OpenBeacon slug={row.slug} />}
