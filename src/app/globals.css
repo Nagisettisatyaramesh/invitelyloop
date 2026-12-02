@@ -1135,3 +1135,6 @@ html { scroll-behavior: smooth; scroll-padding-top: 88px; }
 
 /* Headings that receive focus only so screen readers start there after the opening: no ring. */
 .inv :is(h1, h2, h3)[tabindex="-1"]:focus { outline: none; }
+
+/* Development only: the Agentation toolbar sits above the invitation's music button. */
+.agentation-dev { bottom: 84px !important; }
