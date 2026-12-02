@@ -53,7 +53,7 @@ export function CatalogGallery({ artwork }: { artwork: { template: Template; thu
 
       <div className={styles.catalogTools}>
         <p role="status">{visible.size} {visible.size === 1 ? "design" : "designs"}{filters.q && <> matching “{filters.q}”</>}</p>
-        <a href="/templates" onClick={followFilter} hidden={!query}>Clear filters</a>
+        <Link href="/templates" onClick={followFilter} hidden={!query}>Clear filters</Link>
         <details className={styles.filterDisclosure} open={Boolean(filters.q || filters.style !== "all" || filters.opening !== "all")}>
           <summary><SlidersHorizontal size={15} aria-hidden="true" /> Filters</summary>
           <form action="/templates" method="get" onSubmit={applyFilters} className={styles.filters} aria-label="Filter invitation templates">
@@ -111,7 +111,7 @@ export function CatalogGallery({ artwork }: { artwork: { template: Template; thu
           <div className={styles.empty}>
             <h2>No matching templates</h2>
             <p>Try a shorter search or choose a different occasion or style.</p>
-            <a href="/templates" onClick={followFilter} className={shared.secondary}>Browse all templates</a>
+            <Link href="/templates" onClick={followFilter} className={shared.secondary}>Browse all templates</Link>
           </div>
         )}
       </div>

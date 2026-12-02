@@ -22,7 +22,7 @@ export function TemplateThumb({ t, sizes = "(max-width: 700px) 50vw, 300px", eag
     const title = s.name2 ? `${s.name1} & ${s.name2}` : artwork === "cradle" ? s.name1 : [s.name1, s.subline].filter(Boolean).join(" ");
     return (
       <div aria-hidden="true" className={curtainStyles.mandapamThumb} data-artwork={artwork}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
+        { }
         <img src={src} srcSet={artworkSrcSet(src)} sizes={sizes} alt="" loading={eager ? "eager" : "lazy"} decoding="async" />
         <span style={{ fontFamily: display, fontSize: "clamp(1.1rem, 10cqi, 2rem)" }}>{title}</span>
       </div>

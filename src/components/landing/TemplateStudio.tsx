@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, RotateCcw, Palette, SlidersHorizontal, Share2, Database, Link2, Copy, ExternalLink, X, Sparkles } from "lucide-react";
 import { CLASSIC_INKS, displayTitle, FONT_PAIRS, PRESETS } from "@/lib/themes";
@@ -60,7 +60,7 @@ export function TemplateStudio({ template, sample, signedIn, saved }: { template
   const frame = useRef<HTMLIFrameElement>(null);
   const router = useRouter();
   const defaults: Record<string, string> = { eyebrow: sample.texts.eyebrow, headline: sample.event.headline };
-  const config = previewFromDraft(sample, draft);
+  const config = useMemo(() => previewFromDraft(sample, draft), [sample, draft]);
   const illustratedReveal = ILLUSTRATED_REVEALS[config.theme.openingArt];
   const openingOptions = illustratedReveal
     ? { ...defaultOpeningOptions, mandapam: [illustratedReveal.name, illustratedReveal.hint] }
@@ -69,14 +69,15 @@ export function TemplateStudio({ template, sample, signedIn, saved }: { template
   const invalidUpi = Boolean(draft.upiId?.trim()) && !config.extras.gift.upiId;
   const title = displayTitle(config);
   const slug = draft.slug || slugify(title);
-  const ceremonyOptions = [
+  const ceremonyOptions = useMemo(() => [
     { key: "", label: "All ceremonies", events: undefined },
     ...(config.schedule.length > 2 ? [{ key: "main-events", label: "Main events", events: config.schedule.slice(1).map(event => event.key) }] : []),
     ...(config.schedule.length > 1 ? config.schedule.map(event => ({ key: event.key, label: `${event.title} only`, events: [event.key] })) : []),
-  ];
+  ], [config.schedule]);
   const access = ceremonyOptions.find(option => option.key === ceremony);
-  const guest = { name: guestName.trim(), token: "", events: access?.events };
-  const previewMessage = { type: "invite-config", config, guest };
+  // Memoised, so the preview frame is sent the invitation only when it actually changes.
+  const guest = useMemo(() => ({ name: guestName.trim(), token: "", events: access?.events }), [guestName, access]);
+  const previewMessage = useMemo(() => ({ type: "invite-config", config, guest }), [config, guest]);
   const latest = useRef(previewMessage);
 
   useEffect(() => {
@@ -400,7 +401,7 @@ export function TemplateStudio({ template, sample, signedIn, saved }: { template
                 <span>How the link looks in WhatsApp</span>
                 <div className={styles.shareCard}>
                   {/* The real link-preview image (templates/[key]/og), as WhatsApp shows it. */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  { }
                   <img src={ogImage} width={1200} height={630} alt={`Link preview for ${title}`} />
                   <p><strong>{title} · You’re invited</strong><small>Open the invitation for the ceremonies, directions and music.</small></p>
                 </div>

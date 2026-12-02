@@ -34,7 +34,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ key:
   const png = new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", background: "#fbf5ea", fontFamily: "Schola" }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
+        { }
         <img src={`data:image/jpeg;base64,${Buffer.from(art).toString("base64")}`} width={px(420)} height={px(630)} alt="" />
         <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", padding: `0 ${px(56)}px`, textAlign: "center", color: "#2c1d16" }}>
           <div style={{ fontSize: px(22), letterSpacing: px(6), textTransform: "uppercase", color: accent }}>You’re invited</div>

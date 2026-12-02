@@ -76,7 +76,6 @@ export function OpeningPicker({ choices }: { choices: Choice[] }) {
       seen.disconnect();
       window.clearTimeout(timer);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [choices.length]);
   useEffect(() => setReady(true), []);
   const current = choices[selection.index];
@@ -117,12 +116,12 @@ export function OpeningPicker({ choices }: { choices: Choice[] }) {
               </button>
             </div>
           </div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
+          { }
           <img className={styles.tapNoteDown} data-hidden={tapped || undefined} src="/landing/tap-note-down.webp" width={240} height={349} alt="" aria-hidden="true" />
         </div>
         <div ref={stage} className={`${styles.stage} ${styles.openingStage}`}>
           <div className={styles.tapAnchor}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
+            { }
             <img className={styles.tapNoteSide} data-hidden={tapped || undefined} src="/landing/tap-note-side.webp" alt="" aria-hidden="true" />
           </div>
           <InvitationFrame key={`${current.key}-${selection.revision}`} title={`Try the ${current.label.toLowerCase()} opening`}

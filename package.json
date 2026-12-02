@@ -6,7 +6,7 @@
     "dev": "node scripts/dev.mjs all",
     "preview": "node scripts/dev.mjs preview",
     "build": "next build",
-    "lint": "next lint",
+    "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "e2e:pages": "node scripts/e2e/crawl.mjs",
     "e2e:guest": "node scripts/e2e/guest.mjs",
@@ -19,7 +19,6 @@
   },
   "dependencies": {
     "@types/canvas-confetti": "^1.9.0",
-    "@vercel/analytics": "^2.0.1",
     "better-auth": "^1.7.29",
     "canvas-confetti": "^1.9.4",
     "drizzle-orm": "^0.45.4",
@@ -35,6 +34,7 @@
     "server-only": "^0.0.1"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
     "@opennextjs/cloudflare": "^1.20.19",
     "@tailwindcss/postcss": "^4.1.4",
     "@types/node": "^22",
@@ -43,6 +43,8 @@
     "@types/react-dom": "^19",
     "agentation": "^3.1.2",
     "drizzle-kit": "^0.31.11",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.5.29",
     "playwright": "1.65.0",
     "sharp": "^0.34.5",
     "tailwindcss": "^4.1.4",

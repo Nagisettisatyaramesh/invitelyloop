@@ -84,7 +84,7 @@ export const LottieArt = forwardRef<LottieArtHandle, Props>(function LottieArt({
 
   return (
     <span className={className} aria-hidden="true" style={{ position: "relative", display: "inline-block" }}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
+      { }
       <img src={`/animations/${name}.webp`} alt="" decoding="async"
         style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: live ? 0 : 1 }} />
       <span ref={box} style={{ position: "absolute", inset: 0, opacity: live ? 1 : 0 }} />

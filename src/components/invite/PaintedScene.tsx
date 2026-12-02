@@ -94,15 +94,15 @@ export function PaintedScene({ def, phase }: Props) {
 
   return (
     <div ref={root} className="painted-scene" data-phase={phase} aria-hidden="true">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
+      { }
       <img className="ps-backdrop" src={def.backdrop} alt="" fetchPriority="high" decoding="async" {...loadProps} />
       {def.layers.filter((l) => l.place === "arch").map((l) => (
-        // eslint-disable-next-line @next/next/no-img-element
+         
         <img key={l.src} className="ps-layer ps-arch" src={l.src} alt="" decoding="async" fetchPriority="low" {...loadProps} style={{ "--at": `${l.at}s` } as React.CSSProperties} />
       ))}
       <div className="ps-props">
         {started && order.slice(0, upto + 1).map((k, i) => (
-          // eslint-disable-next-line @next/next/no-img-element
+           
           <img key={k} src={def.props[k]} alt="" decoding="async" data-on={k === ceremony} fetchPriority="low"
             ref={(img) => { if (img?.complete && img.naturalWidth) { markLoaded(img); advance(i); } }}
             onLoad={(e) => { markLoaded(e.currentTarget); advance(i); }}
@@ -110,7 +110,7 @@ export function PaintedScene({ def, phase }: Props) {
         ))}
       </div>
       {def.layers.filter((l) => l.place !== "arch").map((l) => (
-        // eslint-disable-next-line @next/next/no-img-element
+         
         <img key={l.src} className={`ps-layer ps-${l.place}`} src={l.src} alt="" decoding="async" fetchPriority="low" {...loadProps} style={{ "--at": `${l.at}s` } as React.CSSProperties} />
       ))}
       {phase === "play" && <PetalsCanvas sprites={def.petals} count={22} contained />}
