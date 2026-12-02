@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { dissolveField } from "@/lib/dissolve";
 
 type Wish = { id: string; name: string; message: string; created_at: string };
 
@@ -22,6 +23,7 @@ export function WishBook({ slug, preview, guestName, labels, heading = true }: {
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
   const startedAt = useRef(Date.now());
+  const field = useRef<HTMLTextAreaElement>(null);
   const base = `/api/v1/invitely/public/invites/${encodeURIComponent(slug)}/wishes`;
 
   useEffect(() => {
@@ -36,23 +38,34 @@ export function WishBook({ slug, preview, guestName, labels, heading = true }: {
     e.preventDefault();
     if (busy || name.trim().length < 2 || message.trim().length < 2) return;
     setError("");
-    if (preview) {
-      setWishes((w) => [{ id: `p${Date.now()}`, name: name.trim(), message: message.trim(), created_at: "" }, ...(w ?? [])]);
-      setMessage("");
-      setSent(true);
-      return;
-    }
     setBusy(true);
-    const res = await fetch(base, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ name: name.trim(), message: message.trim(), website, startedAt: startedAt.current }),
-    }).catch(() => null);
-    setBusy(false);
-    const json = await res?.json().catch(() => null);
-    if (!res?.ok) return setError(json?.error || "Could not send your wish. Please try again.");
-    if (json?.id) setWishes((w) => [json as Wish, ...(w ?? [])]);
+    // The words dissolve away as the blessing is sent; they come back if sending fails.
+    const fade = field.current ? dissolveField(field.current) : null;
+    let added: Wish | null = null;
+    if (preview) {
+      added = { id: `p${Date.now()}`, name: name.trim(), message: message.trim(), created_at: "" };
+      await fade?.done;
+    } else {
+      const [res] = await Promise.all([
+        fetch(base, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ name: name.trim(), message: message.trim(), website, startedAt: startedAt.current }),
+        }).catch(() => null),
+        fade?.done,
+      ]);
+      const json = await res?.json().catch(() => null);
+      if (!res?.ok) {
+        fade?.restore();
+        setBusy(false);
+        return setError(json?.error || "Could not send your wish. Please try again.");
+      }
+      if (json?.id) added = json as Wish;
+    }
+    if (added) setWishes((w) => [added, ...(w ?? [])]);
     setMessage("");
+    fade?.restore();
+    setBusy(false);
     setSent(true);
   }
 
@@ -77,7 +90,7 @@ export function WishBook({ slug, preview, guestName, labels, heading = true }: {
             <label htmlFor="wish-message" className="label">
               {labels.wishLabel}
             </label>
-            <textarea id="wish-message" rows={3} value={message} onChange={(e) => { setMessage(e.target.value); setSent(false); }} maxLength={600} />
+            <textarea ref={field} id="wish-message" rows={3} value={message} onChange={(e) => { setMessage(e.target.value); setSent(false); }} maxLength={600} />
           </div>
           <button type="submit" className="btn w-fit" disabled={busy || name.trim().length < 2 || message.trim().length < 2}>
             {busy ? labels.sending : labels.sendWish}

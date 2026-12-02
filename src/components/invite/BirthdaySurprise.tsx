@@ -75,6 +75,8 @@ export function BirthdaySurprise({ config, preview }: { config: InviteConfig; pr
   }
 
   function begin() {
+    // Inside a preview on our own landing page: tell it the opening was tapped.
+    if (window.parent !== window) window.parent.postMessage({ type: "invite-opened" }, window.location.origin);
     if (source !== "none" && !playing) {
       music.current?.play();
       setPlaying(true);

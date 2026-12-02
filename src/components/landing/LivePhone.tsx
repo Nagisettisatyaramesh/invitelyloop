@@ -4,6 +4,7 @@ import { ArrowRight, CalendarPlus, Check, MapPin, Phone } from "lucide-react";
 import { Countdown } from "@/components/invite/Countdown";
 import { calendarUrl } from "@/lib/format";
 import { MANDAPAM_ARTWORK } from "@/lib/mandapam-artwork";
+import { dissolveField } from "@/lib/dissolve";
 import styles from "@/app/landing.module.css";
 
 export const guestSteps = [
@@ -29,6 +30,7 @@ export function LivePhone({ step, reply, onReply, onNext, onHost }: {
 }) {
   const [opening, setOpening] = useState(false);
   const [draft, setDraft] = useState("");
+  const wishField = useRef<HTMLTextAreaElement>(null);
   // On a short window the phone scales down as one piece (frame and contents together), so its
   // contents keep their proportions instead of being squeezed into a smaller screen.
   const device = useRef<HTMLDivElement>(null);
@@ -126,9 +128,17 @@ export function LivePhone({ step, reply, onReply, onNext, onHost }: {
                   <button type="button" className={styles.journeyTextButton} onClick={() => { setDraft(""); onReply(null); }}>Write another wish</button>
                 </>
               ) : (
-                <form className={styles.journeyWish} onSubmit={(e) => { e.preventDefault(); if (draft.trim().length > 1) onReply(draft.trim()); }}>
+                <form className={styles.journeyWish} onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (draft.trim().length < 2) return;
+                  // The words dissolve away, then the blessing appears as sent.
+                  const fade = wishField.current ? dissolveField(wishField.current) : null;
+                  await fade?.done;
+                  onReply(draft.trim());
+                  fade?.restore();
+                }}>
                   <label htmlFor="sample-wish" className={styles.journeyWishLabel}>Your blessing</label>
-                  <textarea id="sample-wish" rows={2} maxLength={120} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Write a few words for the couple" />
+                  <textarea ref={wishField} id="sample-wish" rows={2} maxLength={120} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Write a few words for the couple" />
                   <div className={styles.journeyChips}>
                     {SUGGESTIONS.map((text) => <button key={text} type="button" onClick={() => setDraft(text)}>{text}</button>)}
                   </div>

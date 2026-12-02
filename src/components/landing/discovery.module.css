@@ -146,3 +146,24 @@
   .openingStage { padding: clamp(16px, 2vw, 26px); align-items: center; }
   .openingStage .frame { width: min(100%, 380px, calc((100dvh - 270px) * .513)); }
 }
+
+/* ---- A handwritten "tap to open" pointing at the preview ----
+   Painted by hand (codex), it fades in once the section is on screen, bobs gently, and goes away
+   for good once the visitor taps inside the preview. Side note on wide screens, a note with a
+   downward arrow above the preview on phones. */
+.openingStage { position: relative; }
+.tapAnchor { position: relative; width: 0; align-self: stretch; }
+.tapNoteSide, .tapNoteDown { display: block; max-width: none; pointer-events: none; user-select: none; opacity: 0; transition: opacity .5s ease; }
+/* The arrow tip (bottom right of the note) lands on the phone near its seal, a third of the way down. */
+.tapNoteSide { position: absolute; right: -14px; bottom: 62%; width: clamp(170px, 14.5vw, 240px); }
+.tapNoteDown { display: none; }
+.openingSection:not(:has([data-hidden])) .tapNoteSide,
+.openingSection:not(:has([data-hidden])) .tapNoteDown { opacity: 1; transition-delay: 1.2s; }
+@media (prefers-reduced-motion: no-preference) {
+  .tapNoteSide, .tapNoteDown { animation: tapBob 2.6s ease-in-out infinite; }
+}
+@keyframes tapBob { 50% { translate: 4px 5px; } }
+@media (max-width: 750px) {
+  .tapAnchor { display: none; }
+  .tapNoteDown { display: block; justify-self: center; width: 78px; margin: -4px 0 -10px 34%; }
+}

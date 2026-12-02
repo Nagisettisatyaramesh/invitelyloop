@@ -16,6 +16,28 @@ export function OpeningPicker({ choices }: { choices: Choice[] }) {
   const [selection, setSelection] = useState({ index: 0, revision: 0 });
   const reduceMotion = useReducedMotion();
   const [ready, setReady] = useState(false);
+  // A handwritten "tap to open" points at the preview until the visitor first taps inside it.
+  const [tapped, setTapped] = useState(false);
+  const stage = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const onBlur = () => {
+      // Clicking into the preview moves focus into its frame, which blurs this window.
+      window.setTimeout(() => {
+        const active = document.activeElement;
+        if (active?.tagName === "IFRAME" && stage.current?.contains(active)) setTapped(true);
+      }, 0);
+    };
+    // The invitation in the preview also says when its opening was tapped (reliable on touch).
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin === location.origin && event.data?.type === "invite-opened") setTapped(true);
+    };
+    window.addEventListener("blur", onBlur);
+    window.addEventListener("message", onMessage);
+    return () => {
+      window.removeEventListener("blur", onBlur);
+      window.removeEventListener("message", onMessage);
+    };
+  }, []);
   // Each tab's animated icon plays once when it is hovered and when it is chosen.
   const [plays, setPlays] = useState<number[]>(() => choices.map(() => 0));
   const playIcon = (index: number) => setPlays((p) => p.map((n, i) => (i === index ? n + 1 : n)));
@@ -92,8 +114,14 @@ export function OpeningPicker({ choices }: { choices: Choice[] }) {
               <Link className={styles.textLink} href={`/templates?opening=${current.filter}`}>See matching designs</Link>
             </div>
           </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className={styles.tapNoteDown} data-hidden={tapped || undefined} src="/landing/tap-note-down.webp" alt="" aria-hidden="true" />
         </div>
-        <div className={`${styles.stage} ${styles.openingStage}`}>
+        <div ref={stage} className={`${styles.stage} ${styles.openingStage}`}>
+          <div className={styles.tapAnchor}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className={styles.tapNoteSide} data-hidden={tapped || undefined} src="/landing/tap-note-side.webp" alt="" aria-hidden="true" />
+          </div>
           <InvitationFrame key={`${current.key}-${selection.revision}`} title={`Try the ${current.label.toLowerCase()} opening`}
             config={current.sample} />
         </div>

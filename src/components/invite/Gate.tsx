@@ -101,6 +101,8 @@ function GateScreen({ style, artwork, useArtworkReveal, english, seal, title, da
   const open = () => {
     if (started.current) return;
     started.current = true;
+    // Inside a preview on our own landing page: tell it the opening was tapped.
+    if (window.parent !== window) window.parent.postMessage({ type: "invite-opened" }, window.location.origin);
     setOpening(true);
     onOpen();
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
