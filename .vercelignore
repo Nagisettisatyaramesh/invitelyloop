@@ -18,3 +18,12 @@ scripts/e2e/
 /invitationstudio 1.zip
 /invitation-studio-platform-v2/
 /invitation-studio-platform-v2.zip
+# Local tooling and notes: never uploaded.
+/.claude/
+/.agents/
+/.kiro/
+/.qwen/
+/.windsurf/
+/.vercel/
+/docs/
+skills-lock.json
