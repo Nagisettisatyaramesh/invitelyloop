@@ -5,6 +5,17 @@ import { NextResponse, type NextRequest } from "next/server";
 const hasSession = (req: NextRequest) =>
   Boolean(req.cookies.get("better-auth.session_token")?.value || req.cookies.get("__Secure-better-auth.session_token")?.value);
 
+// A readable "signed in" marker for the public pages' header, which is built once and cannot
+// ask the server. It mirrors the session cookie on every page request (so it goes when the
+// session does) and holds nothing secret: only whether to show "Your invitations".
+const SIGNED_IN_HINT = "il_signed_in";
+function withHint(req: NextRequest, res: NextResponse) {
+  const session = hasSession(req), hint = req.cookies.has(SIGNED_IN_HINT);
+  if (session && !hint) res.cookies.set(SIGNED_IN_HINT, "1", { path: "/", sameSite: "lax", secure: req.nextUrl.protocol === "https:", maxAge: 60 * 60 * 24 * 30 });
+  if (!session && hint) res.cookies.delete(SIGNED_IN_HINT);
+  return res;
+}
+
 const ROOT = (process.env.NEXT_PUBLIC_ROOT_DOMAIN || "localhost:3000").toLowerCase();
 const RESERVED = new Set(["www", "app", "api", "admin", "mail"]);
 
@@ -38,9 +49,9 @@ export async function middleware(req: NextRequest) {
     url.pathname = "/login";
     url.search = "";
     url.searchParams.set("next", pathname + search);
-    return NextResponse.redirect(url);
+    return withHint(req, NextResponse.redirect(url));
   }
-  return NextResponse.next();
+  return withHint(req, NextResponse.next());
 }
 
 export const config = {

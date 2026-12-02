@@ -92,6 +92,13 @@ try {
   await hp.getByText("Saved", { exact: true }).waitFor();
   check(true, "Save saves");
 
+  // ---- Signed in, the public header leads to the host's invitations instead of "Sign in"
+  await hp.goto(`${BASE}/templates`);
+  const yours = hp.locator("header").getByRole("link", { name: "Your invitations", exact: true });
+  await yours.waitFor({ timeout: 5000 }).catch(() => {});
+  check(await yours.isVisible() && (await yours.getAttribute("href")) === "/dashboard", "signed in, the gallery header says Your invitations");
+  check(await hp.locator("header").getByRole("link", { name: "Sign in", exact: true }).count() === 0, "signed in, the header has no Sign in");
+
   // ---- The dashboard: publish, then a guest opens it on a phone
   await hp.goto(`${BASE}/dashboard`);
   const card = hp.locator("li", { hasText: "Aarav" }).first();
@@ -225,6 +232,9 @@ try {
   check(await op.getByText("Your account and its invitations were deleted.").isVisible(), "deleting your own account says so");
   await op.goto(`${BASE}/dashboard`);
   check(/\/login/.test(op.url()), "and it is signed out");
+  await op.goto(`${BASE}/`);
+  await op.waitForTimeout(500);
+  check(await op.locator("header").getByRole("link", { name: "Sign in", exact: true }).isVisible(), "signed out again, the header says Sign in");
 
   // ---- Admin: delete the host; their invitations go with them
   await ap.goto(`${BASE}/admin/hosts?q=${host}`);

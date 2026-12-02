@@ -14,6 +14,11 @@ export function LandingHeader({ createHref, activePage }: { createHref: string; 
   const onHome = usePathname() === "/";
   const [scrolled, setScrolled] = useState(false);
   const [section, setSection] = useState<string>();
+  // Signed-in hosts get their invitations instead of "Sign in" (the cookie is set by
+  // src/middleware.ts). Read after the first paint, as the page itself is the same for everyone.
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => setSignedIn(/(?:^|; )il_signed_in=1/.test(document.cookie)), []);
+  const account = signedIn ? { href: "/dashboard", label: "Your invitations" } : { href: "/login", label: "Sign in" };
   const header = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const navigation = useRef<HTMLElement>(null);
@@ -60,11 +65,10 @@ export function LandingHeader({ createHref, activePage }: { createHref: string; 
             return <a key={anchor} href={href} aria-current={current ? "page" : onHome && section === anchor ? "location" : undefined} onClick={() => setOpen(false)}>{label}</a>;
           })}
           {/* On phones the bar has no room for it: it is the menu's last item instead. */}
-          <Link href="/login" className={styles.navSignIn} onClick={() => setOpen(false)}>Sign in</Link>
+          <Link href={account.href} className={styles.navSignIn} onClick={() => setOpen(false)}>{account.label}</Link>
         </nav>
         <div className={styles.headerEnd}>
-          {/* Signed-in hosts land on their invitations (the sign-in page sends them on). */}
-          <Link href="/login" className={styles.headerSignIn}>Sign in</Link>
+          <Link href={account.href} className={styles.headerSignIn}>{account.label}</Link>
           <Link href={createHref} className={`${styles.primary} ${styles.headerCta}`}>{createHref === "/templates" ? "Browse templates" : "Create an invitation"}</Link>
         </div>
         <button ref={trigger} type="button" className={styles.menu} aria-expanded={open} aria-controls="landing-navigation"
