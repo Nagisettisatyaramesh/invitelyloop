@@ -99,8 +99,12 @@
 .hero h1 em, .page h2 em { color: var(--clay-dark); font-weight: 400; font-style: italic; }
 .intro { font-size: clamp(1.03rem, 1.35vw, 1.18rem); color: var(--ink-2); line-height: 1.68; max-width: 42ch; margin-top: 22px; }
 .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
-.occasions { margin-top: 22px; color: var(--ink-2); font-size: .85rem; line-height: 1.6; }
-.occasions span { margin-inline: 5px; color: var(--champagne); }
+/* A ✦ between occasions; where the line wraps, the one that would start the new line sits in
+   the clipped margin, so a line never begins or ends with a lone ✦. */
+.occasions { margin-top: 22px; overflow: hidden; color: var(--ink-2); font-size: .85rem; line-height: 1.6; }
+.occasions > span { display: flex; flex-wrap: wrap; margin-inline-start: -1.7em; }
+.occasions > span > span { white-space: nowrap; }
+.occasions > span > span::before { content: "✦"; display: inline-block; width: 1.7em; text-align: center; color: var(--champagne); }
 /* A fanned stack of designs that opens out smoothly on hover. Only transforms move, so the
    animation never makes the browser redo the layout. */
 .heroDesigns { grid-area: designs; align-self: start; display: flex; align-items: center; gap: 18px; width: fit-content; max-width: 100%; margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--ink); font-size: .92rem; font-weight: 600; line-height: 1.35; }
@@ -730,7 +734,7 @@
 .journeyChat { position: relative; padding: 8px 10px 18px; border-radius: 3px 12px 12px; background: #fbfaf2; box-shadow: 0 1px 2px #273c3018; }
 .journeySender, .journeyReplyBubble b { display: block; margin-bottom: 2px; color: #b4572e; font-size: .72rem; font-weight: 650; }
 .journeyReplyBubble b { color: #2f7d63; }
-.journeyTime, .journeyReplyBubble time { position: absolute; right: 9px; bottom: 4px; color: #8a8f85; font-size: .62rem; }
+.journeyTime, .journeyReplyBubble time { position: absolute; right: 9px; bottom: 4px; color: #5f655b; font-size: .62rem; }
 .journeyReplyBubble {
   position: relative; justify-self: start; max-width: 94%; padding: 6px 10px 16px;
   border-radius: 3px 12px 12px; background: #fbfaf2; box-shadow: 0 1px 2px #273c3018; font-size: .76rem; line-height: 1.35;

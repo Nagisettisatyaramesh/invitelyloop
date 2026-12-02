@@ -118,7 +118,7 @@ export function OpeningPicker({ choices }: { choices: Choice[] }) {
             </div>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={styles.tapNoteDown} data-hidden={tapped || undefined} src="/landing/tap-note-down.webp" alt="" aria-hidden="true" />
+          <img className={styles.tapNoteDown} data-hidden={tapped || undefined} src="/landing/tap-note-down.webp" width={240} height={349} alt="" aria-hidden="true" />
         </div>
         <div ref={stage} className={`${styles.stage} ${styles.openingStage}`}>
           <div className={styles.tapAnchor}>

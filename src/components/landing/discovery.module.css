@@ -153,7 +153,7 @@
    downward arrow above the preview on phones. */
 .openingStage { position: relative; }
 .tapAnchor { position: relative; z-index: 2; width: 0; align-self: stretch; }
-.tapNoteSide, .tapNoteDown { display: block; max-width: none; pointer-events: none; user-select: none; opacity: 0; transition: opacity .5s ease; }
+.tapNoteSide, .tapNoteDown { display: block; max-width: none; height: auto; pointer-events: none; user-select: none; opacity: 0; transition: opacity .5s ease; }
 /* The arrow tip (bottom right of the note) lands on the phone near its seal, a third of the way down. */
 /* Sized to the space beside the phone (the stage is a size container), so it never runs past the box. */
 .openingStage { container-type: inline-size; }

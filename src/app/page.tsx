@@ -79,7 +79,7 @@ export default function Landing() {
                 <Link href="/templates/jaipur-haveli/customize" className={styles.primary}>Create your invitation</Link>
                 <Link href={createHref} className={styles.secondary}>Browse templates</Link>
               </div>
-              <p className={styles.occasions}>Weddings <span>✦</span> Engagements <span>✦</span> Housewarmings <span>✦</span> Birthdays</p>
+              <p className={styles.occasions}><span>{["Weddings", "Engagements", "Housewarmings", "Birthdays"].map((o) => <span key={o}>{o}</span>)}</span></p>
             </div>
             <div className={styles.heroVisual}><HeroPreview /></div>
             <Link href="/templates" className={styles.heroDesigns}>
