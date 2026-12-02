@@ -793,7 +793,7 @@ function InvitationContent({ config, slug, guest, preview, onPreviewRsvp }: Prop
               </p>
             )}
             {!classic && (c.venue.name || c.event.city) && (
-              <p className="accent text-sm uppercase tracking-[0.22em]"><Joined parts={[c.venue.name, c.event.city]} /></p>
+              <p className="venue-line accent text-sm uppercase tracking-[0.22em]"><Joined parts={[c.venue.name, c.event.city]} /></p>
             )}
             {!classic && c.extras.hashtag.trim() && <p className="dim text-sm">{c.extras.hashtag.startsWith("#") ? c.extras.hashtag : `#${c.extras.hashtag}`}</p>}
           </div>

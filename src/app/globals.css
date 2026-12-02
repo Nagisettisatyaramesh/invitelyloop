@@ -1166,3 +1166,6 @@ html { scroll-behavior: smooth; scroll-padding-top: 88px; }
 .inv[data-scene-layout] .scene-card { gap: calc(clamp(8px, 1.9dvh, 22px) * var(--fit, 1)); }
 .inv[data-scene-layout] .scene-card [data-fit] { zoom: var(--fit, 1); }
 .inv[data-scene-layout] .scene-card h1[data-fit] { zoom: var(--fit-names, 1); }
+/* The venue under the date, on a painting: the palette's light accent is too faint for small
+   capitals on the paper, so it leans to the text colour (darker on cream, lighter on night). */
+.inv[data-scene] main #top .venue-line { color: color-mix(in srgb, var(--inv-accent) 45%, var(--inv-ink)); }
