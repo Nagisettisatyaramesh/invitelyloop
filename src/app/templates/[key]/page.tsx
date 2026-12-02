@@ -29,7 +29,7 @@ export async function generateMetadata({ params, searchParams }: Params): Promis
     const title = displayTitle(previewFromDraft(sampleFromTemplate(template), draft)) || template.name;
     const { d, g } = await searchParams;
     // The link preview: the painting with the names, the date and the guest's name.
-    const image = { url: `/templates/${template.key}/og?d=${d}${g ? `&g=${encodeURIComponent(g.slice(0, 60))}` : ""}`, width: 1200, height: 630, alt: `${title} invitation` };
+    const image = { url: `/templates/${template.key}/og?d=${d}${g ? `&g=${encodeURIComponent(g.slice(0, 60))}` : ""}`, width: 720, height: 378, alt: `${title} invitation` };
     const description = "Open the invitation for the ceremonies, directions and music.";
     return {
       title: { absolute: `${title} · You're invited` }, description, robots: { index: false },
