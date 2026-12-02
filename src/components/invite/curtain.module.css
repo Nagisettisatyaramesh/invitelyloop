@@ -145,7 +145,10 @@
 .mandapamNames {
   margin-top: 10px;
   color: var(--art-ink, inherit);
-  font: 550 clamp(2.1rem, 6.4vw, 3.8rem)/.99 var(--inv-display), Georgia, serif;
+  /* Sized by the window, but never wider than a phone shows them on the painting (about 8.7% of
+     its width per line of type): in a short, wide window the painting is narrow (67vh), and
+     window-sized names ran under the shutters and pillars at its sides. */
+  font: 550 min(clamp(2.1rem, 6.4vw, 3.8rem), max(2.1rem, 8.7 * min(1vw, .67vh)))/.99 var(--inv-display), Georgia, serif;
   letter-spacing: -.03em;
   text-wrap: balance;
   overflow-wrap: anywhere;
