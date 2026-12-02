@@ -5,7 +5,11 @@ import { AgentationToolbar } from "@/components/dev/AgentationToolbar";
 
 const app = process.env.NEXT_PUBLIC_APP_NAME || "Invitely";
 
+// Absolute links for every page's link previews (the production address on Vercel).
+const deploymentUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || (deploymentUrl ? `https://${deploymentUrl}` : "http://localhost:3000")),
   title: app,
   description: "Invitations people open with the sound on.",
   manifest: "/manifest.webmanifest",

@@ -69,8 +69,6 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
   const guest = { name: guestName.trim(), token: "", events: access?.events };
   const previewMessage = { type: "invite-config", config, guest };
   const latest = useRef(previewMessage);
-  const shareText = [guestName.trim() ? `Hi ${guestName.trim()},` : "", `You’re invited to ${title}.`,
-    ceremony ? access?.label : "", config.venue.name].filter(Boolean).join("\n");
 
   useEffect(() => {
     try {
@@ -127,6 +125,18 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
   const [origin, setOrigin] = useState("");
   useEffect(() => setOrigin(location.origin), []);
   const previewLink = `${origin}/templates/${template.key}?embed=1&d=${encodeDraft(draft)}`;
+  // The guest's own link: the invitation with this guest's name and ceremonies.
+  const guestLink = `${previewLink}${guestName.trim() ? `&g=${encodeURIComponent(guestName.trim())}` : ""}${access?.events?.length ? `&c=${access.events.join(",")}` : ""}`;
+  // The link-preview image follows the edits once typing pauses, not on every key.
+  const ogNow = `/templates/${template.key}/og?d=${encodeDraft(draft)}${guestName.trim() ? `&g=${encodeURIComponent(guestName.trim().slice(0, 60))}` : ""}`;
+  const [ogImage, setOgImage] = useState(ogNow);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setOgImage(ogNow), 700);
+    return () => window.clearTimeout(timer);
+  }, [ogNow]);
+  const shareText = [guestName.trim() ? `Hi ${guestName.trim()},` : "", `You’re invited to ${title}.`,
+    // The ceremonies this guest is invited to, by name (not the studio's "… only" wording).
+    access?.events?.length ? config.schedule.filter(event => access.events?.includes(event.key)).map(event => event.title).join(", ") : "", config.venue.name, "", `Open your invitation: ${guestLink}`].filter((line, i) => line || i === 4).join("\n");
   useEffect(() => {
     const dialog = shareDialog.current;
     if (!dialog) return;
@@ -198,7 +208,7 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
           <Link href={`/templates/${template.key}`}><ArrowLeft size={16} /> Back to sample</Link>
           <h1>{template.name}</h1>
           <div className={styles.headerActions}>
-            <button type="button" className={shared.secondary} onClick={continueToDraft}>Continue to draft</button>
+            {FEATURES.accounts && <button type="button" className={shared.secondary} onClick={continueToDraft}>Continue to draft</button>}
             <button type="button" className={shared.primary} onClick={() => setShareOpen(true)}><Link2 size={16} aria-hidden="true" /> Share preview</button>
           </div>
         </div>
@@ -340,25 +350,23 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
                   </select>
                 </label>
               </div>
-              <section className={styles.sharePreview} aria-label="WhatsApp share card preview">
-                <span>WhatsApp card preview</span>
+              <section className={styles.sharePreview} aria-label="How the link looks in WhatsApp">
+                <span>How the link looks in WhatsApp</span>
                 <div className={styles.shareCard}>
-                  <div style={{ background: config.theme.colors.bgDeep, color: config.theme.colors.ink }}>
-                    {config.texts.crest && <span>{config.texts.crest}</span>}
-                    <strong>{title}</strong>
-                    {guestName.trim() && <span>Especially for {guestName.trim()}</span>}
-                  </div>
-                  <p>{config.event.headline || template.caption}</p>
+                  {/* The real link-preview image (templates/[key]/og), as WhatsApp shows it. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={ogImage} width={1200} height={630} alt={`Link preview for ${title}`} />
+                  <p><strong>{title} · You’re invited</strong><small>Open the invitation for the ceremonies, directions and music.</small></p>
                 </div>
               </section>
-              <p>Publish your invitation, then open Guests in the dashboard to create a real link with ceremony access.</p>
+              <p className={styles.legendNote}>The message carries this guest’s own invitation link, with their name and ceremonies.</p>
               <div className={styles.actions}>
                 <button type="button" className={shared.secondary} onClick={async () => {
                   try { await navigator.clipboard.writeText(shareText); setNotice("Message copied."); }
                   catch { setNotice("Clipboard unavailable. You can open the message in WhatsApp."); }
                 }}>Copy message</button>
                 <a className={shared.secondary} target="_blank" rel="noopener noreferrer" href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}>Open WhatsApp</a>
-                <button type="button" className={shared.primary} onClick={continueToDraft}>Continue to draft</button>
+                {FEATURES.accounts && <button type="button" className={shared.primary} onClick={continueToDraft}>Continue to draft</button>}
               </div>
             </div>
           ) : tab === "rsvps" ? (

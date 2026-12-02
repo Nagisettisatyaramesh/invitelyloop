@@ -18,12 +18,10 @@ const description = "Create beautiful online invitations for weddings, birthdays
 const createHref = "/templates";
 
 const socialImage = { url: "/og-invitely.png", width: 1200, height: 630, alt: "Invitely digital invitations with a West Godavari courtyard illustration" };
-const deploymentUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
 
 export const metadata: Metadata = {
   title,
   description,
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || (deploymentUrl ? `https://${deploymentUrl}` : "http://localhost:3000")),
   openGraph: { title, description, type: "website", siteName: "Invitely", images: [socialImage] },
   twitter: { card: "summary_large_image", title, description, images: [socialImage] },
 };

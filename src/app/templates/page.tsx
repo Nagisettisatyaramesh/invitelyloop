@@ -8,6 +8,7 @@ import { PUBLIC_TEMPLATES } from "./catalog";
 import { CatalogGallery } from "./CatalogGallery";
 import { connection } from "next/server";
 import styles from "./templates.module.css";
+import { FEATURES } from "@/lib/features";
 
 export const metadata: Metadata = {
   title: "Invitation templates | Invitely",
@@ -19,7 +20,7 @@ export default async function Templates() {
 
   return (
     <div className={shared.page}>
-      <LandingHeader createHref="/dashboard/new" activePage="templates" />
+      <LandingHeader createHref={FEATURES.accounts ? "/dashboard/new" : "/templates/jaipur-haveli/customize"} activePage="templates" />
       <main className={`${shared.shell} ${styles.catalog}`}>
         <div className={styles.intro}>
           <h1>Find your <em>invitation.</em></h1>
@@ -31,10 +32,11 @@ export default async function Templates() {
           thumbnail: <TemplateThumb t={template} />,
         }))} />
 
-        <div className={styles.closing}>
+        {/* Starting from a blank page needs a host account (the backend). */}
+        {FEATURES.accounts && <div className={styles.closing}>
           <div><h2>Prefer a blank page?</h2><p>Choose your own colors, fonts, and wording.</p></div>
           <Link href="/dashboard/new" className={shared.secondary}>Start from scratch</Link>
-        </div>
+        </div>}
       </main>
       <LandingFooter />
     </div>

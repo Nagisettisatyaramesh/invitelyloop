@@ -8,7 +8,14 @@ import { displayTitle } from "@/lib/themes";
 import { catalogFilters, catalogQuery, PUBLIC_TEMPLATES, matchingTemplates, type CatalogParams } from "../catalog";
 
 // `d`: a visitor's own edits from the studio, shared as a preview link (see encodeDraft).
-type Params = { params: Promise<{ key: string }>; searchParams: Promise<CatalogParams & { d?: string }> };
+// `g` and `c`: the guest the link was made for, and the ceremonies they are invited to.
+type Params = { params: Promise<{ key: string }>; searchParams: Promise<CatalogParams & { d?: string; g?: string; c?: string }> };
+
+function guestFromLink(name?: string, ceremonies?: string) {
+  const clean = typeof name === "string" ? name.replace(/[\u0000-\u001f]/g, "").trim().slice(0, 100) : "";
+  const events = typeof ceremonies === "string" ? ceremonies.split(",").filter(key => /^[\w-]{1,40}$/.test(key)).slice(0, 12) : [];
+  return clean || events.length ? { name: clean, token: "", events: events.length ? events : undefined } : null;
+}
 
 // Prebuild the illustrated collection.
 export const revalidate = 60;
@@ -23,7 +30,15 @@ export async function generateMetadata({ params, searchParams }: Params): Promis
   if (template && draft) {
     // A shared invitation reads as the family's own, in WhatsApp's link preview too.
     const title = displayTitle(previewFromDraft(sampleFromTemplate(template), draft)) || template.name;
-    return { title: `${title} · You're invited`, description: "Open the invitation for the ceremonies, directions and music.", robots: { index: false } };
+    const { d, g } = await searchParams;
+    // The link preview: the painting with the names, the date and the guest's name.
+    const image = { url: `/templates/${template.key}/og?d=${d}${g ? `&g=${encodeURIComponent(g.slice(0, 60))}` : ""}`, width: 1200, height: 630, alt: `${title} invitation` };
+    const description = "Open the invitation for the ceremonies, directions and music.";
+    return {
+      title: `${title} · You're invited`, description, robots: { index: false },
+      openGraph: { title: `${title} · You're invited`, description, type: "website", siteName: "Invitely", images: [image] },
+      twitter: { card: "summary_large_image", title: `${title} · You're invited`, description, images: [image] },
+    };
   }
   return { title: template ? `${template.name} · Invitely templates` : "Invitation template", description: template?.blurb };
 }
@@ -34,7 +49,8 @@ export default async function TemplatePage({ params, searchParams }: Params) {
   const queryParams = await searchParams;
   const draft = decodeDraft(queryParams.d);
   const config = draft ? previewFromDraft(sampleFromTemplate(template), draft) : sampleFromTemplate(template);
-  const invitation = <Invitation config={config} slug={`template-${template.key}`} preview />;
+  const guest = draft ? guestFromLink(queryParams.g, queryParams.c) : null;
+  const invitation = <Invitation config={config} slug={`template-${template.key}`} guest={guest} preview />;
   // Inside the phone frame: no desktop scrollbar, as on a real phone.
   if (queryParams.embed === "1") return <>{invitation}<style>{"html{scrollbar-width:none}html::-webkit-scrollbar{display:none}"}</style></>;
 
