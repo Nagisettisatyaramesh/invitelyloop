@@ -197,3 +197,6 @@
   /* On a phone the date takes its own row, so it reads in one line. */
   .fieldGrid > label:has(.dateField), .fieldGrid > label:has(.dateField) + label:last-child { grid-column: 1 / -1; }
 }
+
+/* A short line under a section title in the studio. */
+.legendNote { margin: -2px 0 10px; color: var(--ink-2); font-size: .88rem; }

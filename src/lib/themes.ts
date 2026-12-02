@@ -300,3 +300,14 @@ export function sealText(c: InviteConfig) {
 export function displayTitle(c: InviteConfig) {
   return c.hosts.name2.trim() ? `${c.hosts.name1} & ${c.hosts.name2}` : c.hosts.name1;
 }
+
+// Classic stationery (illustrated weddings and engagements) is printed in maroon and gold by
+// default; a host can choose another ink. Each is the card's title ink, its label tone and
+// the gold of its rules and ornaments.
+export const CLASSIC_INKS: Record<string, { label: string; ink: string; label2: string; gold: string }> = {
+  maroon: { label: "Maroon & gold", ink: "#6b1c23", label2: "#8b2d35", gold: "#c9a227" },
+  emerald: { label: "Emerald & gold", ink: "#1f4a37", label2: "#2d6650", gold: "#c39a2c" },
+  navy: { label: "Navy & gold", ink: "#1f2d55", label2: "#33467a", gold: "#c39a2c" },
+  plum: { label: "Plum & rose gold", ink: "#55203f", label2: "#763258", gold: "#c48f6a" },
+  terracotta: { label: "Terracotta & gold", ink: "#8a3a22", label2: "#a24b2e", gold: "#c9a227" },
+};

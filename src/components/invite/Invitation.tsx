@@ -5,7 +5,7 @@ import { artworkSrc } from "@/lib/mandapam-artwork";
 import { ceremonyOf, PAINTED_SCENES } from "@/lib/painted-scenes";
 import { PaintedScene } from "./PaintedScene";
 import { BirthdaySurprise } from "./BirthdaySurprise";
-import { BACKGROUNDS, FONT_PAIRS, displayTitle, fontsHref, sealText } from "@/lib/themes";
+import { BACKGROUNDS, CLASSIC_INKS, FONT_PAIRS, displayTitle, fontsHref, sealText } from "@/lib/themes";
 import { language, fill } from "@/lib/languages";
 import { calendarUrl, formalDate, formalTime, icsHref, dateParts as dateP, dayLabel, longDate, numericDate, shortDate, timeLabel, tzShort } from "@/lib/format";
 import { createMusic, type MusicControl } from "./music";
@@ -15,6 +15,7 @@ import { SurpriseLock } from "./Reveals";
 import { WishBook } from "./WishBook";
 import { Countdown } from "./Countdown";
 import { RsvpForm } from "./RsvpForm";
+import { UpiGift } from "./UpiGift";
 import { FEATURES } from "@/lib/features";
 import { eventArt, eventIcon } from "./eventIcons";
 import { Icon } from "@/components/icons/Icon";
@@ -212,6 +213,9 @@ function InvitationContent({ config, slug, guest, preview, onPreviewRsvp }: Prop
       "--inv-body": `"Cormorant Garamond"${scriptFallback}, Georgia, serif`,
       "--inv-script": `"Great Vibes"${scriptFallback}, "Playfair Display", cursive`,
     });
+    // The host's ink colour for the printed card (maroon and gold unless they chose another).
+    const ink = c.theme.ink ? CLASSIC_INKS[c.theme.ink] : undefined;
+    if (ink) Object.assign(vars, { "--inv-accent-deep": ink.ink, "--inv-accent": ink.gold, "--cl-maroon": ink.ink, "--cl-label": ink.label2, "--cl-gold": ink.gold, "--cl-line": `${ink.gold}2e` });
   }
 
   // Music control, rebuilt when the source changes (the preview edits it live).
@@ -1170,9 +1174,10 @@ function InvitationContent({ config, slug, guest, preview, onPreviewRsvp }: Prop
         )}
 
         {/* Replies when the host asks for them; otherwise blessings for the family. */}
-        {FEATURES.replies && isVisible("rsvp") && (
+        {isVisible("rsvp") && (
         <div className="chapter-enter">
-        <Section id="rsvp" className="pb-28">
+        {/* Guest replies are off for now (FEATURES.replies); the contacts and gifts below stay. */}
+        {FEATURES.replies && <Section id="rsvp" className="pb-28">
           <div className={illustrated ? mandapam.rsvpCard : "grid gap-10 md:grid-cols-12"}>
             <div className={illustrated ? mandapam.rsvpIntro : "flex flex-col gap-4 md:col-span-4"}>
 
@@ -1206,7 +1211,7 @@ function InvitationContent({ config, slug, guest, preview, onPreviewRsvp }: Prop
               )}
             </div>
           </div>
-        </Section>
+        </Section>}
 
         {/* Contacts */}
         {!classic && c.extras.contacts.some((p) => p.phone.trim()) && (
@@ -1244,17 +1249,7 @@ function InvitationContent({ config, slug, guest, preview, onPreviewRsvp }: Prop
               <p className="label">{c.extras.gift.title || "Blessings & gifts"}</p>
               {c.extras.gift.note.trim() && <p className="display max-w-lg text-[clamp(1.2rem,2.4vw,1.6rem)] leading-snug">{c.extras.gift.note}</p>}
               {/^[\w.-]{2,}@[\w.-]{2,}$/.test(c.extras.gift.upiId.trim()) && (
-                <>
-                  <p className="tnum text-sm">
-                    UPI: <span className="accent">{c.extras.gift.upiId.trim()}</span>
-                  </p>
-                  <a
-                    href={`upi://pay?pa=${encodeURIComponent(c.extras.gift.upiId.trim())}&pn=${encodeURIComponent(c.extras.gift.upiName.trim() || title)}&cu=INR`}
-                    className="btn btn-ghost"
-                  >
-                    {L.payUpi} <span aria-hidden="true">↗</span>
-                  </a>
-                </>
+                <UpiGift upiId={c.extras.gift.upiId.trim()} payee={c.extras.gift.upiName.trim() || title} payLabel={L.payUpi} />
               )}
             </div>
           </Section>

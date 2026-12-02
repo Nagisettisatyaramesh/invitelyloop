@@ -85,6 +85,16 @@ function GateScreen({ style, artwork, useArtworkReveal, english, seal, title, da
   // Opens once, however it is asked: the guest's tap, or a tap kept from before the page was ready.
   const started = useRef(false);
   const openRef = useRef<() => void>(() => {});
+  // In the studio's preview: a colour or font change shows the page at once, where it is visible.
+  const skipRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    if (window.parent === window) return;
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin === window.location.origin && event.data?.type === "invite-show-page") skipRef.current();
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
   useEffect(() => {
     window.__inviteReady = true;
     if (window.__inviteTap) {
@@ -212,6 +222,11 @@ function GateScreen({ style, artwork, useArtworkReveal, english, seal, title, da
   };
 
   openRef.current = open;
+  skipRef.current = () => {
+    if (started.current) return;
+    started.current = true;
+    finish();
+  };
 
   function finish() {
     if (timer.current !== null) window.clearTimeout(timer.current);

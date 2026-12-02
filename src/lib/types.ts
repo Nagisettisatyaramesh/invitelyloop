@@ -123,6 +123,7 @@ export type InviteConfig = {
     openingArt: MandapamArtwork;
     openingArtUrl?: string; // uploaded artwork used in place of openingArt (template admins and hosts)
     foil?: boolean; // a slow gold-foil shimmer across the names
+    ink?: string; // classic stationery (weddings, engagements): the ink colour, a key of CLASSIC_INKS
     layout: "invitation" | "website"; // one invitation page, or a wedding website with a photo hero and a menu
     watercolor: "none" | "aqua" | "rose" | "lilac" | "sage" | "gold"; // a painted watercolour wash behind the page
     bigAmpersand: boolean; // a large soft "&" behind the names

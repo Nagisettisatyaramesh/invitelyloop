@@ -1,6 +1,6 @@
 import { readAlternateLanguage } from "./alternate-language";
 import { fromLocalInput } from "./format";
-import { FONT_PAIRS, PRESETS } from "./themes";
+import { CLASSIC_INKS, FONT_PAIRS, PRESETS } from "./themes";
 import { OPENINGS, type InviteConfig } from "./types";
 
 export const draftKey = (key: string) => `invitely:template:${key}`;
@@ -87,7 +87,8 @@ export function applyTemplateDraft(config: InviteConfig, input: unknown): Invite
     : config.extras.alternateLanguage;
   return {
     ...config,
-    theme: { ...theme, opening, fonts, foil: toggle("foil", theme.foil) },
+    theme: { ...theme, opening, fonts, foil: toggle("foil", theme.foil),
+      ink: typeof draft.ink === "string" && Object.hasOwn(CLASSIC_INKS, draft.ink) ? draft.ink : theme.ink },
     rsvp: {
       ...config.rsvp, mode, whatsapp: field("whatsapp", config.rsvp.whatsapp, 25).replace(/\D/g, ""),
       tickets: config.event.type === "corporate" && mode !== "whatsapp" && toggle("tickets", config.rsvp.tickets),

@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, RotateCcw, Palette, SlidersHorizontal, Share2, Database, Download, Link2, Copy, ExternalLink, X } from "lucide-react";
-import { displayTitle, FONT_PAIRS, PRESETS } from "@/lib/themes";
+import { ArrowLeft, RotateCcw, Palette, SlidersHorizontal, Share2, Database, Link2, Copy, ExternalLink, X, Sparkles } from "lucide-react";
+import { CLASSIC_INKS, displayTitle, FONT_PAIRS, PRESETS } from "@/lib/themes";
 import { draftKey, encodeDraft, googleMapsLink, previewFromDraft } from "@/lib/template-draft";
-import { OPENINGS, type InviteConfig, type PreviewRsvp } from "@/lib/types";
+import type { InviteConfig, PreviewRsvp } from "@/lib/types";
 import { FEATURES } from "@/lib/features";
 import { slugify } from "@/lib/format";
 import { ILLUSTRATED_REVEALS } from "@/lib/mandapam-artwork";
@@ -35,11 +35,6 @@ const fields = [
 ] as const;
 const editFields: Record<string, string> = { names: "name1", eyebrow: "eyebrow", headline: "headline", subline: "subline", crest: "crest" };
 
-const stylePresets = [
-  { name: "Traditional stationery", preset: "kasavu", opening: "mandapam" },
-  { name: "Evening invitation", preset: "nightsky", opening: "curtain" },
-  { name: "Clean editorial", preset: "slate", opening: "none" },
-] as const;
 
 export function TemplateStudio({ template, sample, signedIn }: { template: Template; sample: InviteConfig; signedIn: boolean }) {
   const [draft, setDraft] = useState<Record<string, string>>({});
@@ -74,7 +69,6 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
   const guest = { name: guestName.trim(), token: "", events: access?.events };
   const previewMessage = { type: "invite-config", config, guest };
   const latest = useRef(previewMessage);
-  const json = JSON.stringify({ template: template.key, slug, config }, null, 2);
   const shareText = [guestName.trim() ? `Hi ${guestName.trim()},` : "", `You’re invited to ${title}.`,
     ceremony ? access?.label : "", config.venue.name].filter(Boolean).join("\n");
 
@@ -149,16 +143,12 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
 
   function update(key: string, value: string) {
     saveDraft({ ...draft, [key]: key === "slug" ? slugify(value) : value });
+    // Colours, type and foil show on the page, not the opening: bring the page into view.
+    if (["ink", "preset", "font", "foil"].includes(key)) {
+      requestAnimationFrame(() => frame.current?.contentWindow?.postMessage({ type: "invite-show-page" }, location.origin));
+    }
   }
 
-  function downloadConfig() {
-    const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `${slug || template.key}-config.json`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
 
   function switchMobileView(view: "edit" | "preview") {
     if (view === mobileView) return;
@@ -186,7 +176,10 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
     } catch { setStorageError(true); }
   }
 
-  const featuredPalettes = Array.from(new Set([sample.theme.preset, config.theme.preset, "kasavu", "rose", "nightsky", "slate"]));
+  // A fixed short list: picking a palette never reorders the tiles under the pointer.
+  const featuredPalettes = Array.from(new Set([sample.theme.preset, "kasavu", "rose", "nightsky", "slate"]));
+  // Illustrated weddings and engagements are printed stationery: their colour is an ink choice.
+  const classicDesign = (template.type === "wedding" || template.type === "engagement") && sample.theme.layout !== "website" && sample.theme.opening === "mandapam";
   const paletteButton = (key: string) => {
     const palette = PRESETS[key];
     return (
@@ -241,13 +234,12 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
         <div className={styles.workbench}>
         <section className={styles.inspector} aria-label="Customization controls">
           <nav aria-label="Customization sections">
-            <button type="button" aria-pressed={tab === "start"} onClick={() => setTab("start")}>Quick start</button>
-            <button type="button" aria-pressed={tab === "design"} onClick={() => setTab("design")}><Palette size={16} /> Design & Reveal</button>
-            <button type="button" aria-pressed={tab === "details"} onClick={() => setTab("details")}><SlidersHorizontal size={16} /> Event details</button>
-            <button type="button" aria-pressed={tab === "share"} onClick={() => setTab("share")}><Share2 size={16} /> WhatsApp Share</button>
-            {/* A developer's view of the configuration: only while developing (or with replies, for test RSVPs). */}
-            {(FEATURES.replies || process.env.NODE_ENV === "development") && (
-              <button type="button" aria-pressed={tab === "rsvps"} onClick={() => setTab("rsvps")}><Database size={16} /> {FEATURES.replies ? "RSVPs & JSON" : "JSON"}</button>
+            <button type="button" aria-pressed={tab === "start"} onClick={() => setTab("start")}><Sparkles size={16} /> Start</button>
+            <button type="button" aria-pressed={tab === "design"} onClick={() => setTab("design")}><Palette size={16} /> Design</button>
+            <button type="button" aria-pressed={tab === "details"} onClick={() => setTab("details")}><SlidersHorizontal size={16} /> Details</button>
+            <button type="button" aria-pressed={tab === "share"} onClick={() => setTab("share")}><Share2 size={16} /> Share</button>
+            {FEATURES.replies && (
+              <button type="button" aria-pressed={tab === "rsvps"} onClick={() => setTab("rsvps")}><Database size={16} /> RSVPs</button>
             )}
           </nav>
           {notice && <p className={styles.notice} role="status">{notice}</p>}
@@ -377,60 +369,60 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
                 <li key={index}><strong>{reply.name}</strong><span>{reply.attending ? `${reply.partySize} attending · ${reply.ceremonies.join(", ")}` : "Declined"}</span></li>
               ))}</ul> : <p className={styles.empty}>Send a sample RSVP in the phone preview to see it here.</p>}
               </>}
-              <div className={styles.actions}><strong>Invitation configuration</strong><button type="button" className={shared.secondary} onClick={downloadConfig}><Download size={15} /> Download JSON</button></div>
-              <pre className={styles.json} tabIndex={0}>{json}</pre>
             </div>
           ) : (
             <div className={styles.controls}>
+              {/* An illustrated design opens with its own painted opening; the plain openings of
+                  older templates would throw its artwork away, so they are not offered here. */}
               <fieldset>
-                <legend>Opening effect</legend>
+                <legend>Opening</legend>
                 <div className={styles.effects}>
-                  {OPENINGS.filter(value => value !== "candles" || template.type === "birthday").map(value => (
+                  {(["mandapam", "none"] as const).map(value => (
                     <button key={value} type="button" aria-pressed={config.theme.opening === value} onClick={() => update("opening", value)}>
-                      <strong>{openingOptions[value][0]}</strong>
-                      <small>{openingOptions[value][1]}</small>
+                      <strong>{value === "none" ? "Open directly" : openingOptions.mandapam[0]}</strong>
+                      <small>{value === "none" ? "Guests go straight to the invitation." : openingOptions.mandapam[1]}</small>
                     </button>
                   ))}
                 </div>
               </fieldset>
-              <fieldset>
-                <legend>Colour palette</legend>
-                <div className={styles.effects}>
-                  {featuredPalettes.map(paletteButton)}
-                </div>
-                <details className={styles.more}>
-                  <summary>More palettes</summary>
+              {classicDesign ? (
+                <fieldset>
+                  <legend>Ink colour</legend>
+                  <p className={styles.legendNote}>The colour your names, titles and ornaments are printed in.</p>
                   <div className={styles.effects}>
-                    {Object.keys(PRESETS).filter(key => !featuredPalettes.includes(key)).map(paletteButton)}
-                  </div>
-                </details>
-              </fieldset>
-              <fieldset>
-                <legend>Style presets</legend>
-                <div className={styles.effects}>
-                  {stylePresets.map(({ name, preset, opening }) => {
-                    const palette = PRESETS[preset];
-                    return (
-                      <button key={name} type="button" aria-pressed={config.theme.preset === preset && config.theme.opening === opening}
-                        onClick={() => saveDraft({ ...draft, preset, opening })}>
-                        <strong>{name}</strong>
-                        <span className={styles.swatches} aria-hidden="true">
-                          {[palette.colors.ink, palette.colors.accent, palette.colors.bg].map(colour => <i key={colour} style={{ background: colour }} />)}
-                        </span>
-                        <small>{openingOptions[opening][0]}</small>
+                    {Object.entries(CLASSIC_INKS).map(([key, ink]) => (
+                      <button type="button" key={key} aria-pressed={(config.theme.ink ?? "maroon") === key} onClick={() => update("ink", key)}>
+                        <span className={styles.swatches} aria-hidden="true"><i style={{ background: ink.ink }} /><i style={{ background: ink.gold }} /></span>
+                        {ink.label}
                       </button>
-                    );
-                  })}
-                </div>
-              </fieldset>
-              <label className="field" htmlFor="studio-font">
-                Typography
-                <select id="studio-font" value={draft.font ?? ""} onChange={event => update("font", event.target.value)}>
-                  <option value="">Use palette typography</option>
-                  {Object.entries(FONT_PAIRS).map(([key, pair]) => <option key={key} value={key}>{pair.label}</option>)}
-                </select>
-              </label>
-              {(config.theme.opening === "mandapam" || config.theme.opening === "envelope" || config.theme.opening === "curtain") && (
+                    ))}
+                  </div>
+                </fieldset>
+              ) : (
+                <fieldset>
+                  <legend>Colour palette</legend>
+                  <div className={styles.effects}>
+                    {featuredPalettes.map(paletteButton)}
+                  </div>
+                  <details className={styles.more} open={!featuredPalettes.includes(config.theme.preset) || undefined}>
+                    <summary>More palettes</summary>
+                    <div className={styles.effects}>
+                      {Object.keys(PRESETS).filter(key => !featuredPalettes.includes(key)).map(paletteButton)}
+                    </div>
+                  </details>
+                </fieldset>
+              )}
+              {/* Classic stationery sets its own type (Playfair, Cormorant and a script for the names). */}
+              {!classicDesign && (
+                <label className="field" htmlFor="studio-font">
+                  Typography
+                  <select id="studio-font" value={draft.font ?? ""} onChange={event => update("font", event.target.value)}>
+                    <option value="">Use palette typography</option>
+                    {Object.entries(FONT_PAIRS).map(([key, pair]) => <option key={key} value={key}>{pair.label}</option>)}
+                  </select>
+                </label>
+              )}
+              {config.theme.opening === "mandapam" && (
                 <label className="field" htmlFor="studio-sealText">
                   Envelope seal text
                   <input id="studio-sealText" maxLength={12} placeholder="Uses your initials" value={draft.sealText ?? ""} onChange={event => update("sealText", event.target.value)} />

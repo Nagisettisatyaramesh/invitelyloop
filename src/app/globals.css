@@ -1132,3 +1132,6 @@ html { scroll-behavior: smooth; scroll-padding-top: 88px; }
 /* A tap kept from before the page was ready: the seal stays pressed and glows until it opens. */
 [data-invite-opening][data-pending] { animation: tapKept 1s ease-in-out infinite; pointer-events: none; }
 @keyframes tapKept { 0%, 100% { transform: scale(.94); } 50% { transform: scale(.94); filter: brightness(1.12); } }
+
+/* Headings that receive focus only so screen readers start there after the opening: no ring. */
+.inv :is(h1, h2, h3)[tabindex="-1"]:focus { outline: none; }
