@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import sharp from "sharp";
 import { sampleFromTemplate, templateByKey } from "@/lib/templates";
 import { decodeDraft, previewFromDraft } from "@/lib/template-draft";
 import { MANDAPAM_ARTWORK } from "@/lib/mandapam-artwork";
@@ -25,7 +26,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ key:
   const accent = ink ?? "#7a2430";
   const title = displayTitle(config) || template.name;
   const date = config.event.dateTime ? longDate(config.event.dateTime, config.event.timezone) : "";
-  return new ImageResponse(
+  const png = new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", background: "#fbf5ea", fontFamily: "Schola" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -45,7 +46,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ key:
       width: 1200,
       height: 630,
       fonts: [{ name: "Schola", data: regular, style: "normal", weight: 400 }, { name: "Schola", data: italic, style: "italic", weight: 400 }],
-      headers: { "Cache-Control": "public, max-age=86400, s-maxage=31536000, immutable" },
     },
   );
+  // WhatsApp skips preview images over about 300 kB: a JPEG keeps the painting well under that.
+  const jpeg = await sharp(Buffer.from(await png.arrayBuffer())).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
+  return new Response(new Uint8Array(jpeg), {
+    headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=86400, s-maxage=31536000, immutable" },
+  });
 }

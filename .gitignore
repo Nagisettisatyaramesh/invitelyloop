@@ -27,3 +27,4 @@ next-env.d.ts
 /deploy/backups/
 /test-results/
 /.next-dev/
+/.next-prod/
