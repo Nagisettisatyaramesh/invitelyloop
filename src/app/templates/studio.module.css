@@ -151,9 +151,10 @@
 
 .controls :is(input, select, textarea) { scroll-margin-top: 165px; }
 
-.quickHeading { font: 400 clamp(1.5rem, 3vw, 2.05rem)/1.1 var(--editorial); }
+/* More specific than the landing page's large section headings (.page h2). */
+.controls .quickHeading { font: 400 1.36rem/1.2 var(--editorial); }
 .quickFunctions { display: grid; gap: 10px; }
-.quickFunctions legend { font-weight: 650; margin-bottom: 8px; }
+.quickFunctions legend { margin-bottom: 8px; }
 .quickFunctions > button, .quickFunction + button { width: fit-content; gap: 6px; }
 .quickFunction { position: relative; display: grid; gap: 8px; border: 1px solid #e3d4c2; border-radius: 8px; padding: 12px; background: #faf5ea; }
 .removeFunction { position: absolute; inset: 4px 4px auto auto; width: 36px; height: 36px; display: grid; place-items: center; cursor: pointer; }

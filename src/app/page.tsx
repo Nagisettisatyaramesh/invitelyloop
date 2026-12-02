@@ -228,6 +228,10 @@ export default function Landing() {
                         <blockquote>“The song begins the moment the seal breaks.”</blockquote>
                         <figcaption>Your own song, or a built-in score</figcaption>
                       </figure>
+                      <figure className={styles.secondWish} aria-hidden="true">
+                        <blockquote>“It plays softly on as they scroll.”</blockquote>
+                        <figcaption>One tap to mute</figcaption>
+                      </figure>
                     </div>
                   </div>
                 </div>
