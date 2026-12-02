@@ -6,17 +6,18 @@
     "dev": "node scripts/dev.mjs all",
     "preview": "node scripts/dev.mjs preview",
     "build": "next build",
-    "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "e2e:pages": "node scripts/e2e/crawl.mjs",
     "e2e:guest": "node scripts/e2e/guest.mjs",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "node scripts/db-migrate.mjs",
-    "e2e:accounts": "node scripts/e2e/accounts.mjs"
+    "e2e:accounts": "node scripts/e2e/accounts.mjs",
+    "cf:build": "opennextjs-cloudflare build",
+    "deploy": "node scripts/deploy.mjs",
+    "db:migrate": "wrangler d1 migrations apply invite-loop --local",
+    "cf:types": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
-    "@libsql/client": "^0.18.0",
     "@types/canvas-confetti": "^1.9.0",
     "@vercel/analytics": "^2.0.1",
     "better-auth": "^1.7.29",
@@ -27,14 +28,14 @@
     "lottie-web": "^5.13.0",
     "lucide-react": "^0.487.0",
     "motion": "^14.14.0",
-    "next": "^15.5.25",
+    "next": "^15.5.29",
     "qrcode": "^1.5.4",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "server-only": "^0.0.1",
-    "sharp": "^0.34.5"
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "^1.20.19",
     "@tailwindcss/postcss": "^4.1.4",
     "@types/node": "^22",
     "@types/qrcode": "^1.5.6",
@@ -43,7 +44,9 @@
     "agentation": "^3.1.2",
     "drizzle-kit": "^0.31.11",
     "playwright": "1.65.0",
+    "sharp": "^0.34.5",
     "tailwindcss": "^4.1.4",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "wrangler": "^4.170.0"
   }
 }

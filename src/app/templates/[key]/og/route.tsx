@@ -1,5 +1,4 @@
 import { ImageResponse } from "next/og";
-import sharp from "sharp";
 import { sampleFromTemplate, templateByKey } from "@/lib/templates";
 import { decodeDraft, previewFromDraft } from "@/lib/template-draft";
 import { MANDAPAM_ARTWORK } from "@/lib/mandapam-artwork";
@@ -48,9 +47,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ key:
       fonts: [{ name: "Schola", data: regular, style: "normal", weight: 400 }, { name: "Schola", data: italic, style: "italic", weight: 400 }],
     },
   );
-  // WhatsApp skips preview images over about 300 kB: a JPEG keeps the painting well under that.
-  const jpeg = await sharp(Buffer.from(await png.arrayBuffer())).jpeg({ quality: 82, mozjpeg: true }).toBuffer();
-  return new Response(new Uint8Array(jpeg), {
-    headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=86400, s-maxage=31536000, immutable" },
+  return new Response(png.body, {
+    headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=86400, s-maxage=31536000, immutable" },
   });
 }

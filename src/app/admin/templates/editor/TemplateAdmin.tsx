@@ -99,10 +99,10 @@ export function TemplateAdmin({ stored: initial, bases, initialKey }: { stored: 
     const form = new FormData();
     form.append("file", file);
     const res = await fetch("/api/admin/upload", { method: "POST", body: form }).catch(() => null);
-    const json = await res?.json().catch(() => null);
+    const json = (await res?.json().catch(() => null)) as { url?: string; error?: string } | null;
     setUploading(false);
     if (!res?.ok) return setStatus({ kind: "error", text: json?.error || "Could not upload that image." });
-    setDraft((d) => ({ ...d, artworkUrl: json.url, opening: "mandapam" }));
+    setDraft((d) => ({ ...d, artworkUrl: json?.url ?? "", opening: "mandapam" }));
   }
 
   const twoNames = EVENT_TYPES[draft.type].twoNames;

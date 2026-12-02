@@ -6,6 +6,9 @@ import { catalogTemplate } from "@/server/catalog";
 import { manageableInvite } from "@/server/invites";
 import { requireUser } from "@/server/session";
 
+// Reads the database (and the visitor's session): rendered per request, never at build.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = { title: "Edit invitation", robots: { index: false, follow: false } };
 
 // The studio on a saved invitation. Its preview starts from the design's own starting wording,

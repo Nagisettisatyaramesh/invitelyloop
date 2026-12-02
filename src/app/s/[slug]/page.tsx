@@ -11,6 +11,9 @@ import { inviteForGuests } from "@/server/invites";
 import { currentUser } from "@/server/session";
 import { OpenBeacon } from "./OpenBeacon";
 
+// Reads the database (and the visitor's session): rendered per request, never at build.
+export const dynamic = "force-dynamic";
+
 type Params = { params: Promise<{ slug: string }>; searchParams: Promise<{ g?: string; c?: string }> };
 
 // Metadata and the page ask for the same invitation; read it once per request.

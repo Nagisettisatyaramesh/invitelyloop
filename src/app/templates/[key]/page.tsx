@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { TEMPLATES, sampleFromTemplate } from "@/lib/templates";
+import { sampleFromTemplate } from "@/lib/templates";
 import { Invitation } from "@/components/invite/Invitation";
 import { TemplatePreview } from "@/components/landing/TemplatePreview";
 import { decodeDraft, previewFromDraft } from "@/lib/template-draft";
@@ -15,16 +15,11 @@ import { catalogTemplate, publicTemplates } from "@/server/catalog";
 type Params = { params: Promise<{ key: string }>; searchParams: Promise<CatalogParams & { d?: string; g?: string; c?: string }> };
 
 
-// Prebuild the built-in designs; ones admins add render on first visit (dynamicParams). Admin
-// changes refresh these pages at once (revalidatePath), and at most a minute later otherwise.
-export const revalidate = 60;
-export const dynamicParams = true;
+// Rendered per request: a design's page reflects the admin's changes at once (the live site
+// keeps no page cache that admin actions would have to clear).
+export const dynamic = "force-dynamic";
 // A design still being made (an admin's draft) is not shown here; admins preview it in the
 // template admin.
-
-export function generateStaticParams() {
-  return TEMPLATES.map(t => ({ key: t.key }));
-}
 
 export async function generateMetadata({ params, searchParams }: Params): Promise<Metadata> {
   const template = await catalogTemplate((await params).key);

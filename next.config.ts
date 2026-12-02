@@ -1,12 +1,15 @@
 import type { NextConfig } from "next";
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
-  // A self-contained server build for the VPS image.
-  output: "standalone",
   // npm run dev builds into .next-dev, so a production build (into .next) can never
   // overwrite the files a running dev server is serving.
   distDir: process.env.NEXT_DIST_DIR || ".next",
 };
+
+// In `next dev`, the Cloudflare bindings (the D1 database, the R2 uploads) come from wrangler's
+// local emulation, the same ones `npm run preview` and the live worker use.
+if (process.argv.includes("dev")) initOpenNextCloudflareForDev();
 
 export default nextConfig;

@@ -1,0 +1,16 @@
+{
+  // Invite Loop on Cloudflare Workers (built by OpenNext: npm run cf:build).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "invite-loop",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // Hosts, invitations, designs, counts and the admin log. Same schema as drizzle/ (D1 is SQLite).
+  "d1_databases": [{ "binding": "DB", "database_name": "invite-loop", "migrations_dir": "drizzle" }],
+  // Images admins upload for new design cards, served at /files/<name>.
+  "r2_buckets": [{ "binding": "UPLOADS", "bucket_name": "invite-loop-uploads" }],
+  // Minified, so the worker stays inside the free plan's 3 MiB (compressed) limit.
+  "minify": true,
+  "observability": { "enabled": true }
+}

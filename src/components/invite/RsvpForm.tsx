@@ -126,7 +126,7 @@ export function RsvpForm({ config, slug, guestToken, guestName, events, preview,
           startedAt: startedAt.current,
         }),
       });
-      const data = await res.json();
+      const data = (await res.json()) as { ticketCode: string; error?: string };
       if (!res.ok) throw new Error(data.error || "Could not save your reply.");
       setDone({ ticketCode: data.ticketCode, ticketUrl: `${inviteUrl(slug)}/ticket/${data.ticketCode}`, attending: attending === "yes" });
     } catch (err) {

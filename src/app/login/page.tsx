@@ -7,6 +7,9 @@ import { googleConfigured } from "@/server/auth-options";
 import { currentUser } from "@/server/session";
 import { GoogleButton } from "./GoogleButton";
 
+// Reads the database (and the visitor's session): rendered per request, never at build.
+export const dynamic = "force-dynamic";
+
 const ERRORS: Record<string, string> = {
   banned: "This account can no longer sign in. If you think this is a mistake, contact us.",
   access_denied: "Google sign-in was cancelled. Try again when you are ready.",

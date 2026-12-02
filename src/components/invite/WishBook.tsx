@@ -29,7 +29,7 @@ export function WishBook({ slug, preview, guestName, labels, heading = true }: {
   useEffect(() => {
     if (preview) return;
     fetch(base)
-      .then((r) => (r.ok ? r.json() : []))
+      .then((r) => (r.ok ? (r.json() as Promise<Wish[]>) : []))
       .then(setWishes)
       .catch(() => setWishes([]));
   }, [base, preview]);
@@ -54,7 +54,7 @@ export function WishBook({ slug, preview, guestName, labels, heading = true }: {
         }).catch(() => null),
         fade?.done,
       ]);
-      const json = await res?.json().catch(() => null);
+      const json = (await res?.json().catch(() => null)) as (Partial<Wish> & { error?: string }) | null;
       if (!res?.ok) {
         fade?.restore();
         setBusy(false);

@@ -8,6 +8,9 @@ import { CatalogGallery } from "./CatalogGallery";
 import { connection } from "next/server";
 import styles from "./templates.module.css";
 
+// Rendered per request, so the admin's hide, feature and order switches show at once.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Invitation templates",
   description: "Browse live invitation designs for weddings, birthdays, and other celebrations. Find a template and make it yours.",

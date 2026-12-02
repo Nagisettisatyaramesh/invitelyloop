@@ -7,6 +7,8 @@ next-env.d.ts
 .vercel
 .env*
 !.env.example
+# Build-time settings for the live site (no secrets: only NEXT_PUBLIC_* values).
+!.env.production
 .claude
 
 /invitationstudio 1/
@@ -18,12 +20,10 @@ next-env.d.ts
 # Go backend local state
 /backend/data/
 /backend/bin/
-/backend/.env
 
 # Unpacked studio prototype
 /invitation-studio-platform-v2/
 /invitation-studio-platform-v2.zip
-/deploy/.env
 /deploy/backups/
 /test-results/
 /.next-dev/
@@ -31,3 +31,9 @@ next-env.d.ts
 
 # Local database (npm run db:migrate)
 /data/
+
+# Cloudflare: the OpenNext build, wrangler's local state (the local D1 database and R2 files),
+# and local runtime settings and secrets.
+/.open-next/
+/.wrangler/
+.dev.vars*

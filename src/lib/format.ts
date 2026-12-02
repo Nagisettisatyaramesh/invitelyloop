@@ -158,10 +158,10 @@ export function slugify(s: string) {
 export function inviteUrl(slug: string) {
   const root = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "localhost:3000";
   const proto = root.startsWith("localhost") ? "http" : "https";
-  // Vercel's shared *.vercel.app domain never routes wildcard subdomains for a project - only a
+  // Shared domains (*.vercel.app, *.workers.dev) never route wildcard subdomains for a project - only a
   // real custom domain with its own wildcard DNS record can. Fall back to the path form there,
   // which always works; *.localhost resolves natively in the browser, so dev keeps subdomains.
-  const supportsSubdomains = root.startsWith("localhost") || !root.endsWith(".vercel.app");
+  const supportsSubdomains = root.startsWith("localhost") || !/\.(vercel\.app|workers\.dev)$/.test(root);
   return supportsSubdomains ? `${proto}://${slug}.${root}` : `${proto}://${root}/s/${slug}`;
 }
 

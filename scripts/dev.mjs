@@ -3,9 +3,9 @@
 // copy. Several dev servers at once filled this laptop's memory and swap and froze it, so:
 //
 //   npm run dev       Next.js with Turbopack (compiles pages about twice as fast as webpack here)
-//   npm run preview   production build on the same port (for end-to-end tests)
+//   npm run preview   the Cloudflare build in the Cloudflare runtime, same port (for end-to-end tests)
 //
-// Both first bring the local database (data/invite-loop.db) up to date. The port is 3000, or
+// Both first bring the local D1 database up to date. The port is 3000, or
 // WEB_PORT.
 //
 // Each command first checks its port. If something already listens there it names that
@@ -104,12 +104,16 @@ if (!["all", "web", "preview"].includes(mode)) {
   process.exit(1);
 }
 await claim(WEB_PORT, "web app");
-execFileSync(process.execPath, [path.join(root, "scripts", "db-migrate.mjs")], { cwd: root, stdio: "inherit" });
+// The local D1 database (wrangler's emulation, in .wrangler/state) brought up to date.
+const wrangler = path.join(root, "node_modules", ".bin", "wrangler");
+execFileSync(wrangler, ["d1", "migrations", "apply", "invite-loop", "--local"], { cwd: root, stdio: "inherit", env: { ...process.env, CI: "1" } });
 
 if (mode === "all" || mode === "web") {
   run(next, ["dev", "--turbopack", "-p", String(WEB_PORT)], { env: { ...process.env, NODE_OPTIONS, NEXT_DIST_DIR: ".next-dev" } });
 }
 if (mode === "preview") {
-  execFileSync(next, ["build"], { cwd: root, stdio: "inherit", env: { ...process.env, NODE_OPTIONS } });
-  run(next, ["start", "-p", String(WEB_PORT)], { env: { ...process.env, NODE_OPTIONS } });
+  // The real Cloudflare runtime (workerd), built as it is deployed.
+  const opennext = path.join(root, "node_modules", ".bin", "opennextjs-cloudflare");
+  execFileSync(opennext, ["build"], { cwd: root, stdio: "inherit", env: { ...process.env, NODE_OPTIONS } });
+  run(opennext, ["preview", "--port", String(WEB_PORT)]);
 }

@@ -5,6 +5,9 @@ import { TemplateStudio } from "@/components/landing/TemplateStudio";
 import { catalogTemplate } from "@/server/catalog";
 import { currentUser } from "@/server/session";
 
+// Reads the database (and the visitor's session): rendered per request, never at build.
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({ params }: { params: Promise<{ key: string }> }): Promise<Metadata> {
   const template = await catalogTemplate((await params).key);
   return { title: template ? `Customize ${template.name}` : "Customize", robots: { index: false } };
