@@ -275,6 +275,8 @@
   overflow-wrap: anywhere;
   text-shadow: 0 0 8px #fff7dd, 0 0 12px #fff7dd;
 }
+/* On a narrow card the title keeps clear of the corners, where the Customize pencil sits. */
+@container (max-width: 220px) { .mandapamThumb span { inset-inline: 21%; } }
 .mandapamThumb[data-artwork=temple] img { object-position: center 77%; }
 .mandapamThumb[data-artwork=temple] span { top: 23%; }
 .mandapamThumb[data-artwork=housewarming] img { object-position: center 89%; }
