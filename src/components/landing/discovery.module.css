@@ -152,10 +152,15 @@
    for good once the visitor taps inside the preview. Side note on wide screens, a note with a
    downward arrow above the preview on phones. */
 .openingStage { position: relative; }
-.tapAnchor { position: relative; width: 0; align-self: stretch; }
+.tapAnchor { position: relative; z-index: 2; width: 0; align-self: stretch; }
 .tapNoteSide, .tapNoteDown { display: block; max-width: none; pointer-events: none; user-select: none; opacity: 0; transition: opacity .5s ease; }
 /* The arrow tip (bottom right of the note) lands on the phone near its seal, a third of the way down. */
-.tapNoteSide { position: absolute; right: -14px; bottom: 62%; width: clamp(170px, 14.5vw, 240px); }
+/* Sized to the space beside the phone (the stage is a size container), so it never runs past the box. */
+.openingStage { container-type: inline-size; }
+.tapNoteSide {
+  position: absolute; z-index: 2; right: -52px; bottom: 54%;
+  width: clamp(140px, calc((100cqw - min(100cqw, 380px, calc((100dvh - 270px) * .513))) / 2 + 30px), 230px);
+}
 .tapNoteDown { display: none; }
 .openingSection:not(:has([data-hidden])) .tapNoteSide,
 .openingSection:not(:has([data-hidden])) .tapNoteDown { opacity: 1; transition-delay: 1.2s; }
