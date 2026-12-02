@@ -10,7 +10,6 @@ export function invitationMark(size: { width: number; height: number }) {
   const width = Math.round(size.width * 0.74);
   return new ImageResponse(
     <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", height: "100%", background: "#fbf7ef" }}>
-      { }
       <img src={loop} width={width} height={Math.round((width * 28) / 44)} alt="" />
     </div>,
     size,

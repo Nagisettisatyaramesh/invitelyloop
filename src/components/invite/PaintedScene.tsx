@@ -94,7 +94,6 @@ export function PaintedScene({ def, phase }: Props) {
 
   return (
     <div ref={root} className="painted-scene" data-phase={phase} aria-hidden="true">
-      { }
       <img className="ps-backdrop" src={def.backdrop} alt="" fetchPriority="high" decoding="async" {...loadProps} />
       {def.layers.filter((l) => l.place === "arch").map((l) => (
          

@@ -7,8 +7,8 @@ import shared from "@/app/landing.module.css";
 import styles from "@/app/templates/studio.module.css";
 import { DateTimeField } from "./DateTimeField";
 
-export function StudioQuickStart({ sample, draft, update, onDetails }: {
-  sample: InviteConfig; draft: Record<string, string>;
+export function StudioQuickStart({ sample, twoNames, draft, update, onDetails }: {
+  sample: InviteConfig; twoNames: boolean; draft: Record<string, string>;
   update: (key: string, value: string) => void; onDetails: () => void;
 }) {
   const surprise = sample.extras.birthdaySurprise;
@@ -18,11 +18,11 @@ export function StudioQuickStart({ sample, draft, update, onDetails }: {
   return <div className={styles.controls}>
     <h2 className={styles.quickHeading}>{surprise ? "Make it personal" : "Your invitation starts here"}</h2>
     <div className={styles.fieldGrid}>
-      <label className="field">{surprise ? "Recipient’s name" : sample.hosts.name2 ? "First name" : "Name or event title"}
+      <label className="field">{surprise ? "Recipient’s name" : twoNames ? "First name" : "Name or event title"}
         <input autoComplete="off" maxLength={80} value={draft.name1 ?? ""} placeholder={sample.hosts.name1}
           onChange={event => update("name1", event.target.value)} />
       </label>
-      {sample.hosts.name2 && <label className="field">Second name
+      {twoNames && <label className="field">Second name
         <input autoComplete="off" maxLength={80} value={draft.name2 ?? ""} placeholder={sample.hosts.name2}
           onChange={event => update("name2", event.target.value)} />
       </label>}

@@ -51,7 +51,6 @@ export function UpiGift({ upiId, payee, payLabel }: { upiId: string; payee: stri
       )}
       {qr && (
         <figure className="m-0 flex flex-col items-center gap-2">
-          { }
           <img src={qr} width={168} height={168} alt={`UPI QR code for ${upiId}`} style={{ borderRadius: 10, border: "1px solid color-mix(in srgb, var(--inv-ink) 14%, transparent)", background: "#fff", padding: 6 }} />
           <figcaption className="dim text-xs">{device === "other" ? "Scan with any UPI app on your phone" : "Or scan with any UPI app"}</figcaption>
         </figure>

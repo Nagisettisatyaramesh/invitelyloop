@@ -6,7 +6,8 @@ import { TemplatePreview } from "@/components/landing/TemplatePreview";
 import { decodeDraft, previewFromDraft } from "@/lib/template-draft";
 import { displayTitle } from "@/lib/themes";
 import { catalogFilters, catalogQuery, matchingTemplates, type CatalogParams } from "../catalog";
-import { BRAND } from "@/lib/brand";
+import { BRAND, SHARE_DESCRIPTION } from "@/lib/brand";
+import { OG_CARD } from "@/lib/og-card";
 import { guestFromLink } from "@/lib/guest-link";
 import { catalogTemplate, publicTemplates } from "@/server/catalog";
 
@@ -29,8 +30,8 @@ export async function generateMetadata({ params, searchParams }: Params): Promis
     const title = displayTitle(previewFromDraft(sampleFromTemplate(template), draft)) || template.name;
     const { d, g } = await searchParams;
     // The link preview: the painting with the names, the date and the guest's name.
-    const image = { url: `/templates/${template.key}/og?d=${d}${g ? `&g=${encodeURIComponent(g.slice(0, 60))}` : ""}`, width: 720, height: 378, alt: `${title} invitation` };
-    const description = "Open the invitation for the ceremonies, directions and music.";
+    const image = { url: `/templates/${template.key}/og?d=${d}${g ? `&g=${encodeURIComponent(g.slice(0, 60))}` : ""}`, ...OG_CARD, alt: `${title} invitation` };
+    const description = SHARE_DESCRIPTION;
     return {
       title: { absolute: `${title} · You're invited` }, description, robots: { index: false },
       openGraph: { title: `${title} · You're invited`, description, type: "website", siteName: BRAND, images: [image] },

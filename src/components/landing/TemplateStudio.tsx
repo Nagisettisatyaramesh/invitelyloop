@@ -8,6 +8,7 @@ import { CLASSIC_INKS, displayTitle, FONT_PAIRS, PRESETS } from "@/lib/themes";
 import { draftKey, encodeDraft, googleMapsLink, previewFromDraft } from "@/lib/template-draft";
 import type { InviteConfig, PreviewRsvp } from "@/lib/types";
 import { FEATURES } from "@/lib/features";
+import { SHARE_DESCRIPTION } from "@/lib/brand";
 import { slugify } from "@/lib/format";
 import { ILLUSTRATED_REVEALS } from "@/lib/mandapam-artwork";
 import type { Template } from "@/lib/templates";
@@ -16,7 +17,7 @@ import { StudioQuickStart } from "./StudioQuickStart";
 import { DateTimeField } from "./DateTimeField";
 import { SecondLanguageFields } from "./SecondLanguageFields";
 import shared from "@/app/landing.module.css";
-import { createInvite, saveInvite } from "@/app/dashboard/actions";
+import { createInvite, saveInvite, setPublished } from "@/app/dashboard/actions";
 
 const defaultOpeningOptions = {
   mandapam: ["Illustrated envelope", "Open a wax-sealed envelope against the template artwork."],
@@ -60,6 +61,9 @@ export function TemplateStudio({ template, sample, signedIn, saved }: { template
   const frame = useRef<HTMLIFrameElement>(null);
   const router = useRouter();
   const defaults: Record<string, string> = { eyebrow: sample.texts.eyebrow, headline: sample.event.headline };
+  // Whether the design names two people (a couple) or one; from the design itself, because a saved
+  // invitation's starting point has no names in it.
+  const twoNames = Boolean(template.sample.name2);
   const config = useMemo(() => previewFromDraft(sample, draft), [sample, draft]);
   const illustratedReveal = ILLUSTRATED_REVEALS[config.theme.openingArt];
   const openingOptions = illustratedReveal
@@ -127,6 +131,21 @@ export function TemplateStudio({ template, sample, signedIn, saved }: { template
     window.addEventListener("message", receive);
     return () => window.removeEventListener("message", receive);
   }, []);
+
+  // A saved draft is published from the Share tab: guests are only ever sent its own address,
+  // never a preview link (which would not follow later edits). Saves pending edits first.
+  const [publishing, setPublishing] = useState(false);
+  async function publishNow() {
+    if (!saved) return;
+    setPublishing(true);
+    setSaveError("");
+    const save = await saveInvite(saved.id, draft);
+    const result = save.ok ? await setPublished(saved.id, true) : save;
+    if (save.ok) { setLiveSlug(save.slug); setSaveState("saved"); }
+    if (!result.ok) setSaveError(result.error);
+    router.refresh(); // the page gives the studio the published state
+    setPublishing(false);
+  }
 
   function saveDraft(next: Record<string, string>) {
     setDraft(next);
@@ -300,14 +319,14 @@ export function TemplateStudio({ template, sample, signedIn, saved }: { template
             )}
           </nav>
           {notice && <p className={styles.notice} role="status">{notice}</p>}
-          {tab === "start" ? <StudioQuickStart sample={sample} draft={draft} update={update} onDetails={() => setTab("details")} />
+          {tab === "start" ? <StudioQuickStart sample={sample} twoNames={twoNames} draft={draft} update={update} onDetails={() => setTab("details")} />
           : tab === "details" ? (
             <div className={styles.controls}>
               <p>Edit the details, then open the preview to check your invitation.</p>
               <div className={styles.fieldGrid}>
-              {fields.filter(([key]) => key !== "name2" || sample.hosts.name2).map(([key, label]) => (
+              {fields.filter(([key]) => key !== "name2" || twoNames).map(([key, label]) => (
                 <label key={key} className="field" htmlFor={`studio-${key}`}>
-                  {label}
+                  {key === "name1" && twoNames ? "First name" : label}
                   {key === "dateTime" ? (
                     <DateTimeField id={`studio-${key}`} value={draft[key] ?? ""} onChange={value => update(key, value)} />
                   ) : (
@@ -339,7 +358,7 @@ export function TemplateStudio({ template, sample, signedIn, saved }: { template
                 Show a map based on the venue address
               </label>
               {!sample.extras.birthdaySurprise && <SecondLanguageFields primary={config.event.language} value={config.extras.alternateLanguage}
-                schedule={config.schedule} twoNames={Boolean(sample.hosts.name2)}
+                schedule={config.schedule} twoNames={twoNames}
                 onChange={value => update("alternateLanguage", value ? JSON.stringify(value) : "")} />}
               <fieldset>
                 <legend>Preview ceremony access</legend>
@@ -401,11 +420,16 @@ export function TemplateStudio({ template, sample, signedIn, saved }: { template
                 <span>How the link looks in WhatsApp</span>
                 <div className={styles.shareCard}>
                   {/* The real link-preview image (templates/[key]/og), as WhatsApp shows it. */}
-                  { }
                   <img src={ogImage} width={1200} height={630} alt={`Link preview for ${title}`} />
-                  <p><strong>{title} · You’re invited</strong><small>Open the invitation for the ceremonies, directions and music.</small></p>
+                  <p><strong>{title} · You’re invited</strong><small>{SHARE_DESCRIPTION}</small></p>
                 </div>
               </section>
+              {saved && !saved.published ? <>
+              <p className={styles.legendNote}>This invitation is a draft, so guests cannot open it yet. Publish it to share its own link.</p>
+              <div className={styles.actions}>
+                <button type="button" className={shared.primary} disabled={publishing} onClick={publishNow}>{publishing ? "Publishing…" : "Publish to share"}</button>
+              </div>
+              </> : <>
               <p className={styles.legendNote}>The message carries this guest’s own invitation link, with their name and ceremonies.</p>
               <div className={styles.actions}>
                 <button type="button" className={shared.secondary} onClick={async () => {
@@ -415,6 +439,7 @@ export function TemplateStudio({ template, sample, signedIn, saved }: { template
                 <a className={shared.secondary} target="_blank" rel="noopener noreferrer" href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}>Open WhatsApp</a>
                 {FEATURES.accounts && <button type="button" className={shared.primary} onClick={continueToDraft}>{saved ? "Save" : "Save invitation"}</button>}
               </div>
+              </>}
             </div>
           ) : tab === "rsvps" ? (
             <div className={styles.controls}>

@@ -78,6 +78,12 @@ try {
   check(Boolean(id), "back from sign-in, the kept edits are saved and the invitation opens in the dashboard");
   check(await hp.locator("#studio-name1").inputValue().catch(() => "") === "Aarav" || (await hp.getByRole("button", { name: "Details", exact: true }).click(), await hp.locator("#studio-name1").inputValue()) === "Aarav", "the saved invitation reopens with its names");
 
+  // A couple's design keeps both name fields once saved (it once showed one "Name or event title").
+  await hp.getByRole("button", { name: "Start", exact: true }).click();
+  check(await hp.getByLabel("Second name", { exact: true }).inputValue().catch(() => "") === "Meera", "the saved invitation's Start tab still has the second name");
+  await hp.getByRole("button", { name: "Details", exact: true }).click();
+  check(await hp.locator("#studio-name2").inputValue().catch(() => "") === "Meera", "its Details tab still has the second name");
+
   // ---- Edit and save
   await hp.getByRole("button", { name: "Details", exact: true }).click();
   await hp.fill("#studio-city", "Jaipur");

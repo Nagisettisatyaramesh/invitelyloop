@@ -116,12 +116,10 @@ export function OpeningPicker({ choices }: { choices: Choice[] }) {
               </button>
             </div>
           </div>
-          { }
           <img className={styles.tapNoteDown} data-hidden={tapped || undefined} src="/landing/tap-note-down.webp" width={240} height={349} alt="" aria-hidden="true" />
         </div>
         <div ref={stage} className={`${styles.stage} ${styles.openingStage}`}>
           <div className={styles.tapAnchor}>
-            { }
             <img className={styles.tapNoteSide} data-hidden={tapped || undefined} src="/landing/tap-note-side.webp" alt="" aria-hidden="true" />
           </div>
           <InvitationFrame key={`${current.key}-${selection.revision}`} title={`Try the ${current.label.toLowerCase()} opening`}

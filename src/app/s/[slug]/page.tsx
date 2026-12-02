@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { OG_CARD } from "@/lib/og-card";
+import { SHARE_DESCRIPTION } from "@/lib/brand";
 import { cache } from "react";
 import { displayTitle } from "@/lib/themes";
 import { normalizeConfig } from "@/lib/invite-config";
@@ -37,8 +39,10 @@ export async function generateMetadata({ params, searchParams }: Params): Promis
     // A wedding page holds an address, dates and family names: keep it out of search results.
     robots: { index: false, follow: false },
     title: { absolute: full },
-    description: c.event.headline || "Open the invitation for the ceremonies, directions and music.",
-    openGraph: { title: full, description: c.event.headline, type: "website", images: [{ url: card, width: 1200, height: 630 }] },
+    // The same line the studio shows under "How the link looks in WhatsApp". (The headline,
+    // "invite you to their wedding", only reads after the names.)
+    description: SHARE_DESCRIPTION,
+    openGraph: { title: full, description: SHARE_DESCRIPTION, type: "website", images: [{ url: card, ...OG_CARD }] },
     twitter: { card: "summary_large_image" },
   };
 }
