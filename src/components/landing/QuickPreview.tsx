@@ -74,7 +74,7 @@ export function QuickPreview({ template, query, poster, close }: {
           </label>}
         </fieldset>
         <div className={styles.actions}>
-          <Link className={shared.primary} href={`/templates/${template.key}/customize`} onClick={useDesign}>Use this design <ArrowRight size={16} /></Link>
+          <Link className={shared.primary} href={`/templates/${template.key}/customize`} onClick={useDesign}>Customize this design <ArrowRight size={16} /></Link>
           <button type="button" className={shared.secondary} onClick={() => replay(value => value + 1)}><RotateCcw size={15} /> Replay</button>
         </div>
         <Link className={styles.textLink} href={`/templates/${template.key}${query}`}>Open full sample</Link>

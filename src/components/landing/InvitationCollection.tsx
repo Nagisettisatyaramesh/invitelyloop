@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { templateByKey } from "@/lib/templates";
 import styles from "@/app/landing.module.css";
+import { CustomizeLink, customizeItem } from "./CustomizeLink";
 import { TemplateThumb } from "./TemplateThumb";
 
 const designs = [
@@ -19,7 +20,7 @@ export function InvitationCollection() {
         const template = templateByKey(key);
         if (!template) return null;
         return (
-          <li key={key} data-reveal>
+          <li key={key} data-reveal className={customizeItem}>
             <Link href={`/templates/${key}`} className={styles.design} aria-label={`Preview ${label.toLowerCase()} template: ${template.name}`}>
               <div className={styles.designArt} aria-hidden="true">
                 <TemplateThumb t={template} />
@@ -27,6 +28,7 @@ export function InvitationCollection() {
               </div>
               <span className={styles.designLabel}>{template.name}<span>{label}</span></span>
             </Link>
+            <CustomizeLink templateKey={key} name={template.name} />
           </li>
         );
       })}

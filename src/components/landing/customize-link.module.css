@@ -1,0 +1,30 @@
+/* "Customize" on a template card: a small paper pill in the artwork's top-right corner, always
+   visible (phones have no hover), above the card's own preview link. */
+.onArt {
+  position: absolute;
+  z-index: 4;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 5px 11px 5px 9px;
+  border: 1px solid rgba(80, 55, 35, .18);
+  border-radius: 99px;
+  background: #fffaf2f2;
+  color: #3a2a20;
+  font-size: .78rem;
+  font-weight: 650;
+  box-shadow: 0 6px 16px -10px rgba(40, 25, 15, .5);
+  transition: background .2s ease, transform .2s ease;
+}
+.onArt:hover { background: #fff; transform: translateY(-1px); }
+.onArt:focus-visible { outline: 2px solid #3a2a20; outline-offset: 2px; }
+.onArt svg { color: var(--clay-dark, #8a3a2a); }
+@media (max-width: 520px) {
+  .onArt { top: 8px; right: 8px; min-height: 28px; padding: 3px 9px 3px 7px; font-size: .7rem; }
+}
+
+/* The card that carries the pill. */
+.item { position: relative; }

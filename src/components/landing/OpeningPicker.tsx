@@ -94,7 +94,10 @@ export function OpeningPicker({ choices }: { choices: Choice[] }) {
             animate={{ opacity: 1, y: 0 }} transition={{ duration: .22, ease: "easeOut" }}>
             <h3>{current.label}</h3>
             <p>{current.detail}</p>
-            <Link className={styles.openingExample} href={`/templates/${current.key}`}>{current.name} <ArrowRight size={14} aria-hidden="true" /></Link>
+            <p className={styles.openingLinks}>
+              <Link className={styles.openingExample} href={`/templates/${current.key}`}>{current.name} <ArrowRight size={14} aria-hidden="true" /></Link>
+              <Link className={styles.openingExample} href={`/templates?opening=${current.filter}`}>See matching designs</Link>
+            </p>
           </motion.div>
           <div className={styles.openingTabs} role="group" aria-label="Opening styles">
             {choices.map((choice, index) => <button type="button" disabled={!ready} key={choice.key} aria-pressed={index === selection.index}
@@ -108,10 +111,10 @@ export function OpeningPicker({ choices }: { choices: Choice[] }) {
           </div>
           <div className={styles.openingCopy}>
             <div className={styles.actions}>
-              <button type="button" disabled={!ready} className={styles.replay} onClick={() => setSelection(value => ({ ...value, revision: value.revision + 1 }))}>
-                <RotateCcw size={15} aria-hidden="true" /> Replay opening
+              <Link className={styles.customize} href={`/templates/${current.key}/customize`}>Customize this design <ArrowRight size={15} aria-hidden="true" /></Link>
+              <button type="button" disabled={!ready} className={styles.replay} aria-label="Replay opening" onClick={() => setSelection(value => ({ ...value, revision: value.revision + 1 }))}>
+                <RotateCcw size={15} aria-hidden="true" /> Replay
               </button>
-              <Link className={styles.textLink} href={`/templates?opening=${current.filter}`}>See matching designs</Link>
             </div>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}

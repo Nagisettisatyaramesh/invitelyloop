@@ -4,6 +4,7 @@ import { useState, type FormEvent, type MouseEvent, type ReactNode } from "react
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowUpRight, Search, SlidersHorizontal } from "lucide-react";
+import { CustomizeLink, customizeItem } from "@/components/landing/CustomizeLink";
 import shared from "../landing.module.css";
 import { catalogFilters, catalogQuery, matchingTemplates, OCCASIONS, CATALOG_STYLES, CATALOG_OPENINGS } from "./catalog";
 import styles from "./templates.module.css";
@@ -85,7 +86,7 @@ export function CatalogGallery({ artwork }: { artwork: { key: string; thumbnail:
       <div className={styles.catalogResults}>
         <ul className={styles.grid} hidden={!visible.size}>
           {allTemplates.map(template => (
-            <li key={template.key} hidden={!visible.has(template.key)}>
+            <li key={template.key} hidden={!visible.has(template.key)} className={customizeItem}>
               <Link prefetch={false} href={`/templates/${template.key}${query}`} className={styles.card}
                 aria-haspopup="dialog"
                 onClick={event => {
@@ -102,6 +103,7 @@ export function CatalogGallery({ artwork }: { artwork: { key: string; thumbnail:
                   <span className={styles.cardArrow} aria-hidden="true"><ArrowUpRight size={19} strokeWidth={1.7} /></span>
                 </div>
               </Link>
+              <CustomizeLink templateKey={template.key} name={template.name} />
             </li>
           ))}
         </ul>

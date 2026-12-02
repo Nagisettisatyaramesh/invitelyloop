@@ -76,8 +76,9 @@ export default function Landing() {
               <h1 id="hero-title">An invitation worth <em>opening.</em></h1>
               <p className={styles.intro}>Send a wedding, birthday or celebration invitation with everything guests need in one link: music, ceremony timings and directions.</p>
               <div className={styles.actions}>
-                <Link href={createHref} className={styles.primary}>Browse templates</Link>
-                <Link href="/templates/west-godavari-courtyard-pelli" className={styles.secondary}>Open a sample</Link>
+                {/* Straight into the studio with the painted Jaipur Haveli design; the gallery is a step away. */}
+                <Link href="/templates/jaipur-haveli/customize" className={styles.primary}>Create your invitation</Link>
+                <Link href={createHref} className={styles.secondary}>Browse templates</Link>
               </div>
               <p className={styles.occasions}>Weddings <span>✦</span> Engagements <span>✦</span> Housewarmings <span>✦</span> Birthdays</p>
             </div>
