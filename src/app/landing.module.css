@@ -849,6 +849,9 @@
   .journeySteps button svg { display: none; }
   .journeyStage { min-height: 477px; }
   .journeyDevice { width: min(100%, 216px); }
+  /* The smaller phone shows the chat smaller too, as a real screen would, so the whole thread
+     (the invitation and both replies) fits instead of running off the bottom. */
+  .journeyScreen[data-step=link] > * { zoom: .8; }
   .journeyScreen[data-step=rsvp] .journeyPageHeading { padding-top: 26px; }
 }
 
