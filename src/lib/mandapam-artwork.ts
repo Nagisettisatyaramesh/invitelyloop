@@ -47,6 +47,20 @@ export const MANDAPAM_ARTWORK = {
 
 export type MandapamArtwork = keyof typeof MANDAPAM_ARTWORK;
 
+// Paintings the invitation's first screen sits on (the scene skin): `clear` is the band of the
+// painting, top to bottom as fractions of its height, with no drawing in it (measured on the
+// part a phone shows), where the names, date and buttons go. The text colours suit the painting
+// rather than the palette, so a dark palette never puts cream text on a cream painting.
+export type SceneLayout = { clear: [number, number]; ink: string; dim: string; accent: string; accentDeep: string };
+export const SCENE_LAYOUTS: Partial<Record<MandapamArtwork, SceneLayout>> = {
+  anniversary: { clear: [.11, .73], ink: "#4a1a1f", dim: "#7d5148", accent: "#a8323a", accentDeep: "#8a2630" },
+  baby: { clear: [.13, .6], ink: "#2f2547", dim: "#6f6488", accent: "#8a63bd", accentDeep: "#6b4a99" },
+  birthday: { clear: [.17, .7], ink: "#2b2340", dim: "#6f6785", accent: "#e8553d", accentDeep: "#b93e2b" },
+  corporate: { clear: [.04, .62], ink: "#f5f1e8", dim: "#cfd6dc", accent: "#f0c674", accentDeep: "#e0b85c" },
+  cradle: { clear: [.55, 1], ink: "#4a2410", dim: "#8a6242", accent: "#d47a16", accentDeep: "#a85c0c" },
+  housewarming: { clear: [.15, .55], ink: "#25301f", dim: "#65705a", accent: "#7d9a5f", accentDeep: "#5c7842" },
+};
+
 type IllustratedReveal = {
   kind: "ticket" | "scroll" | "lamp" | "gift" | "letter" | "lotus";
   name: string;

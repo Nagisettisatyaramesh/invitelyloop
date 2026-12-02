@@ -949,6 +949,26 @@ html { scroll-behavior: smooth; scroll-padding-top: 88px; }
   justify-content: center;
 }
 .inv[data-scene] main #top::after { content: none; }
+/* A painting with a measured clear band (SCENE_LAYOUTS): the first screen is exactly the painting,
+   and the invitation sits in its clear band, in the painting's own text colours. The painting is
+   as tall as the screen (cover on a phone, a 2:3 column on wider screens), so the band's
+   fractions are fractions of the screen. Shorter phones get tighter spacing and smaller names. */
+.inv[data-scene-layout] main #top {
+  --art-h: calc(100dvh - var(--toolbar-height, 0px));
+  --inv-ink: var(--scene-ink);
+  --inv-ink-dim: var(--scene-dim);
+  --inv-accent: var(--scene-accent);
+  --inv-accent-deep: var(--scene-accent-deep);
+  color: var(--scene-ink);
+  box-sizing: border-box;
+  min-height: var(--art-h);
+  margin-block: 0 18px;
+  padding-top: calc(var(--clear-top) * var(--art-h) + 10px);
+  padding-bottom: calc((1 - var(--clear-bottom)) * var(--art-h) + 10px);
+  gap: clamp(8px, 1.9dvh, 22px);
+}
+.inv[data-scene-layout] main #top h1 { font-size: min(clamp(2.6rem, 10vw, 7rem), 8.2dvh); }
+.inv[data-scene-layout] main #top [data-edit="headline"] { font-size: min(1.125rem, 2.3dvh); }
 .inv[data-scene] main section[id]:not(#top) {
   width: min(calc(100% - 24px), 600px);
   margin: 0 auto 18px;
@@ -1138,3 +1158,11 @@ html { scroll-behavior: smooth; scroll-padding-top: 88px; }
 
 /* Development only: the Agentation toolbar sits above the invitation's music button. */
 .agentation-dev { bottom: 84px !important; }
+/* Nothing on the scene's first screen is boxed, so the guest buttons may be wider than it. */
+.inv[data-scene] main #top { overflow: visible; }
+/* The invitation on a painting's clear band, scaled to fit it (SceneFit). */
+.inv[data-scene-layout] .scene-card { display: flex; flex-direction: column; align-items: center; width: 100%; }
+.inv[data-scene-layout] .scene-card > .eyebrow { color: var(--inv-ink-dim); }
+.inv[data-scene-layout] .scene-card { gap: calc(clamp(8px, 1.9dvh, 22px) * var(--fit, 1)); }
+.inv[data-scene-layout] .scene-card [data-fit] { zoom: var(--fit, 1); }
+.inv[data-scene-layout] .scene-card h1[data-fit] { zoom: var(--fit-names, 1); }

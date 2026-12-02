@@ -1,7 +1,7 @@
 "use client";
-import { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } from "react";
 import type { InviteConfig, PreviewRsvp, ScheduleItem } from "@/lib/types";
-import { artworkSrc } from "@/lib/mandapam-artwork";
+import { artworkSrc, SCENE_LAYOUTS } from "@/lib/mandapam-artwork";
 import { ceremonyOf, PAINTED_SCENES } from "@/lib/painted-scenes";
 import { PaintedScene } from "./PaintedScene";
 import { BirthdaySurprise } from "./BirthdaySurprise";
@@ -111,6 +111,46 @@ function Section({ id, children, className = "" }: { id: string; children: React
 // The music control: a speaker whose sound waves breathe while music plays, crossed out when
 // muted. Solid paper, so the invitation's frame and ornaments never show through it. On phones
 // it is icon-only, kept small to stay clear of each section's centred button.
+// On a painting's clear band (SCENE_LAYOUTS) the invitation must fit between the drawing at the
+// top and the drawing at the foot, whatever the host wrote and however short the phone: the card
+// measures itself and fits: the display pieces (data-fit) shrink first, the reading text last.
+function SceneFit({ on, children }: { on: boolean; children: React.ReactNode }) {
+  const card = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = card.current;
+    if (!on || !el) return;
+    const fit = () => {
+      const top = el.parentElement;
+      if (!top) return;
+      el.style.zoom = "1";
+      el.style.setProperty("--fit", "1");
+      el.style.setProperty("--fit-names", "1");
+      const cs = getComputedStyle(el);
+      const band = (parseFloat(cs.getPropertyValue("--clear-bottom")) - parseFloat(cs.getPropertyValue("--clear-top"))) * parseFloat(getComputedStyle(top).minHeight) - 20;
+      const tall = () => el.getBoundingClientRect().height > band;
+      if (!(band > 0) || !tall()) return;
+      // The names (to 72%, so they still lead), the big date and the ornament (to half) shrink first, so the words
+      // guests read stay full size; the gaps close up with them.
+      let low = .5, high = 1;
+      for (let i = 0; i < 7; i++) {
+        const mid = (low + high) / 2;
+        el.style.setProperty("--fit", String(mid));
+        el.style.setProperty("--fit-names", String(Math.max(.72, mid)));
+        if (tall()) high = mid; else low = mid;
+      }
+      el.style.setProperty("--fit", String(low));
+      el.style.setProperty("--fit-names", String(Math.max(.72, low)));
+      // Still too tall (a very long wording on a very short phone): the whole card scales.
+      if (tall()) el.style.zoom = String(Math.max(.75, band / el.getBoundingClientRect().height));
+    };
+    fit();
+    void document.fonts?.ready.then(fit);
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  });
+  return on ? <div ref={card} className="scene-card">{children}</div> : <>{children}</>;
+}
+
 function MusicToggle({ playing, onToggle, on, off }: { playing: boolean; onToggle: () => void; on: string; off: string }) {
   // Fixed bottom-right, clear of the phone's home bar: a round speaker button on phones, a pill
   // with its label ("Music on") on wider screens.
@@ -497,9 +537,45 @@ function InvitationContent({ config, slug, guest, preview, onPreviewRsvp }: Prop
   );
 
   const nextChapter = progressive && revealedStep < chapters.length - 1 ? chapters[revealedStep + 1] : null;
+  // The scene skin: the first screen sits on the painting itself.
+  const sceneSkin = illustrated && (!classic || !!painted);
+  const sceneLayout = sceneSkin && !painted && !c.theme.openingArtUrl ? SCENE_LAYOUTS[c.theme.openingArt] : undefined;
+  const sceneVars = sceneLayout ? {
+    "--clear-top": sceneLayout.clear[0], "--clear-bottom": sceneLayout.clear[1],
+    "--scene-ink": sceneLayout.ink, "--scene-dim": sceneLayout.dim, "--scene-accent": sceneLayout.accent, "--scene-accent-deep": sceneLayout.accentDeep,
+  } : {};
+  const guestActions = (directionsHref || mainCalendar || callHref) && (
+    <nav className="guest-actions seq" style={seqAt(4)} aria-label={L.directions}>
+      {directionsHref && <a href={directionsHref} target="_blank" rel="noopener noreferrer"><MapPin size={16} strokeWidth={1.6} aria-hidden="true" />{L.directions}</a>}
+      {mainCalendar && <a href={mainCalendar} target="_blank" rel="noopener"><CalendarHeart size={16} strokeWidth={1.6} aria-hidden="true" />{L.addToCalendar}</a>}
+      {callHref && <a href={callHref}><Phone size={16} strokeWidth={1.6} aria-hidden="true" />{L.call}</a>}
+    </nav>
+  );
+  const heroExtras = (
+    <>
+      {/* On a painting's clear band the first screen is the card alone; the buttons lead the next card. */}
+      {sceneLayout && guestActions}
+      {illustrated && !classic && visibleCredits.length > 0 && (
+        <dl className={`seq ${mandapam.family}`} style={seqAt(5)}>
+          {visibleCredits.map((credit, index) => (
+            <div key={index}><dt>{credit.label}</dt><dd>{pairLine(credit.value)}</dd></div>
+          ))}
+        </dl>
+      )}
+      {illustrated && !classic && (
+        <nav className={`seq ${mandapam.jumpLinks}`} style={seqAt(6)} aria-label="Invitation details">{quickLinks}</nav>
+      )}
+      {c.event.dateTime && !classic && (
+        <div className="seq flex flex-col items-center gap-8 pt-4" style={seqAt(6)}>
+          <Divider kind={c.theme.ornament} />
+          <Countdown to={c.event.dateTime} labels={{ days: L.days, hours: L.hours, minutes: L.minutes, seconds: L.seconds, today: L.today }} />
+        </div>
+      )}
+    </>
+  );
 
   return (
-    <div ref={root} data-font-pair={c.theme.fonts} data-scale={scale} data-skin={classic ? "classic" : undefined} data-scene={illustrated && (!classic || painted) ? "" : undefined} data-painted={painted ? "" : undefined} data-sequence={sequence === "off" ? undefined : sequence} className={`inv relative ${illustrated ? mandapam.invitation : ""} ${illustrated ? mandapam.previewNavigation : ""}`} style={{ ...vars, ...(bgCss && !classic ? { background: `${bgCss}, ${c.theme.colors.bg}` } : {}) }} dir={lang.dir} lang={c.event.language === "other" ? undefined : c.event.language}>
+    <div ref={root} data-font-pair={c.theme.fonts} data-scale={scale} data-skin={classic ? "classic" : undefined} data-scene={sceneSkin ? "" : undefined} data-scene-layout={sceneLayout ? "" : undefined} data-painted={painted ? "" : undefined} data-sequence={sequence === "off" ? undefined : sequence} className={`inv relative ${illustrated ? mandapam.invitation : ""} ${illustrated ? mandapam.previewNavigation : ""}`} style={{ ...vars, ...sceneVars, ...(bgCss && !classic ? { background: `${bgCss}, ${c.theme.colors.bg}` } : {}) } as React.CSSProperties} dir={lang.dir} lang={c.event.language === "other" ? undefined : c.event.language}>
       {fontHref && <link rel="stylesheet" href={fontHref} />}
       {classic && <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Great+Vibes&family=Playfair+Display:wght@400;500;600&display=swap" />}
       {wild && (
@@ -623,13 +699,14 @@ function InvitationContent({ config, slug, guest, preview, onPreviewRsvp }: Prop
           </section>
         ) : (
         <Section id="top" className={`flex flex-col items-center gap-8 pb-24 pt-20 text-center sm:pt-28 ${illustrated ? mandapam.hero : ""}`}>
+          <SceneFit on={!!sceneLayout}>
           {c.heroPhoto && !classic && (
             <div className="hairline seq h-40 w-40 overflow-hidden rounded-full border-4 sm:h-52 sm:w-52" style={seqAt(0)}>
               <img src={c.heroPhoto} alt="" className="h-full w-full object-cover" />
             </div>
           )}
           {c.theme.ornament !== "none" && !wild && !garden && !painted && (
-            <div className="seq accent" style={seqAt(0)} aria-hidden="true">
+            <div className="seq accent" data-fit="" style={seqAt(0)} aria-hidden="true">
               <Motif kind={c.theme.ornament} />
             </div>
           )}
@@ -657,7 +734,7 @@ function InvitationContent({ config, slug, guest, preview, onPreviewRsvp }: Prop
           {classic && c.theme.ornament === "garden" && c.theme.openingArt === "temple" && !c.theme.openingArtUrl && (
             <img src="/landing/classic-jasmine.webp" alt="" className="classic-jasmine seq" style={seqAt(1)} />
           )}
-          <h1 ref={heading} data-edit="names" tabIndex={focusedReveal ? -1 : undefined} className={`seq seq-names display relative text-[clamp(2.6rem,10vw,7rem)] font-normal italic leading-[0.95] ${c.theme.foil ? "foil" : ""}`} style={{ ...seqAt(2), textWrap: "balance" }}>
+          <h1 ref={heading} data-edit="names" data-fit="" tabIndex={focusedReveal ? -1 : undefined} className={`seq seq-names display relative text-[clamp(2.6rem,10vw,7rem)] font-normal italic leading-[0.95] ${c.theme.foil ? "foil" : ""}`} style={{ ...seqAt(2), textWrap: "balance" }}>
             {c.hosts.name2.trim() ? (
               <>
                 <span className="seq-name" data-side="start">{c.hosts.name1}</span>
@@ -697,9 +774,9 @@ function InvitationContent({ config, slug, guest, preview, onPreviewRsvp }: Prop
                 <p className="dim text-[clamp(0.95rem,2.2vw,1.1rem)] leading-snug">{formalTime(c.event.dateTime, tz)}</p>
               </div>
             ) : c.theme.dateStyle === "numeric" && c.event.dateTime ? (
-              <p dir="ltr" className="display text-[clamp(1.6rem,4.4vw,2.6rem)] tracking-[0.08em]">{numericDate(c.event.dateTime, tz)}</p>
+              <p dir="ltr" data-fit="" className="display text-[clamp(1.6rem,4.4vw,2.6rem)] tracking-[0.08em]">{numericDate(c.event.dateTime, tz)}</p>
             ) : c.theme.dateStyle === "split" && dateParts ? (
-              <div className="flex items-center gap-5" dir="ltr">
+              <div className="flex items-center gap-5" dir="ltr" data-fit="">
                 <span className="display text-[clamp(3.2rem,9vw,5rem)] leading-none">{dateParts.day}</span>
                 <span className="accent h-[clamp(3rem,8vw,4.4rem)] w-px" style={{ background: "currentColor" }} aria-hidden="true" />
                 <span className="flex flex-col items-start text-start">
@@ -720,40 +797,25 @@ function InvitationContent({ config, slug, guest, preview, onPreviewRsvp }: Prop
             )}
             {!classic && c.extras.hashtag.trim() && <p className="dim text-sm">{c.extras.hashtag.startsWith("#") ? c.extras.hashtag : `#${c.extras.hashtag}`}</p>}
           </div>
-          {(directionsHref || mainCalendar || callHref) && (
-            <nav className="guest-actions seq" style={seqAt(4)} aria-label={L.directions}>
-              {directionsHref && <a href={directionsHref} target="_blank" rel="noopener noreferrer"><MapPin size={16} strokeWidth={1.6} aria-hidden="true" />{L.directions}</a>}
-              {mainCalendar && <a href={mainCalendar} target="_blank" rel="noopener"><CalendarHeart size={16} strokeWidth={1.6} aria-hidden="true" />{L.addToCalendar}</a>}
-              {callHref && <a href={callHref}><Phone size={16} strokeWidth={1.6} aria-hidden="true" />{L.call}</a>}
-            </nav>
-          )}
+          {!sceneLayout && guestActions}
           {classic && c.heroPhoto && (
             <figure className="classic-photo seq" style={seqAt(5)}>
               <img src={c.heroPhoto} alt="" />
             </figure>
           )}
-          {illustrated && !classic && visibleCredits.length > 0 && (
-            <dl className={`seq ${mandapam.family}`} style={seqAt(5)}>
-              {visibleCredits.map((credit, index) => (
-                <div key={index}><dt>{credit.label}</dt><dd>{pairLine(credit.value)}</dd></div>
-              ))}
-            </dl>
-          )}
-          {illustrated && !classic && (
-            <nav className={`seq ${mandapam.jumpLinks}`} style={seqAt(6)} aria-label="Invitation details">{quickLinks}</nav>
-          )}
-          {c.event.dateTime && !classic && (
-            <div className="seq flex flex-col items-center gap-8 pt-4" style={seqAt(6)}>
-              <Divider kind={c.theme.ornament} />
-              <Countdown to={c.event.dateTime} labels={{ days: L.days, hours: L.hours, minutes: L.minutes, seconds: L.seconds, today: L.today }} />
-            </div>
-          )}
+          {!sceneSkin && heroExtras}
         {garden && !illustrated && (
             <div className="mt-2 flex w-full justify-center" style={{ color: "var(--inv-accent)" }}>
               <Mandap />
             </div>
           )}
+          </SceneFit>
         </Section>
+        )}
+        {/* On a painting the first screen holds only the invitation itself; the family, the
+            section links and the countdown follow on a card, never over the drawing. */}
+        {sceneSkin && !classic && (
+          <Section id="when" className="flex flex-col items-center gap-7 text-center">{heroExtras}</Section>
         )}
 
         {classic && (
