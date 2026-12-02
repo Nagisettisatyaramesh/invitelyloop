@@ -115,3 +115,39 @@ export function applyTemplateDraft(config: InviteConfig, input: unknown): Invite
     schedule: [...schedule, ...addedFunctions],
   };
 }
+
+// The studio's edits applied to a design, names included: what the visitor's own invitation
+// looks like. Used by the studio's live preview and by a shared preview link.
+export function previewFromDraft(sample: InviteConfig, draft: Record<string, string>): InviteConfig {
+  const config = applyTemplateDraft(sample, draft);
+  const name = (key: "name1" | "name2", max = 80) => typeof draft[key] === "string" ? draft[key].trim().slice(0, max) : undefined;
+  return {
+    ...config,
+    hosts: { ...config.hosts, name1: name("name1") || sample.hosts.name1, name2: name("name2") ?? sample.hosts.name2 },
+  };
+}
+
+// A draft travels inside a preview link as URL-safe base64 of its JSON, so a visitor can share
+// their invitation before an account or a server exists. Reading is strict: size-capped, only
+// string values, and everything then goes through applyTemplateDraft's own checks.
+const MAX_SHARED_DRAFT = 8000;
+
+export function encodeDraft(draft: Record<string, string>): string {
+  const bytes = new TextEncoder().encode(JSON.stringify(draft));
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+export function decodeDraft(value: unknown): Record<string, string> | null {
+  if (typeof value !== "string" || !value || value.length > MAX_SHARED_DRAFT || !/^[A-Za-z0-9_-]+$/.test(value)) return null;
+  try {
+    const binary = atob(value.replace(/-/g, "+").replace(/_/g, "/"));
+    const json = new TextDecoder().decode(Uint8Array.from(binary, (c) => c.charCodeAt(0)));
+    const data = JSON.parse(json);
+    if (!data || typeof data !== "object" || Array.isArray(data)) return null;
+    return Object.fromEntries(Object.entries(data).filter((entry): entry is [string, string] => typeof entry[1] === "string").slice(0, 60));
+  } catch {
+    return null;
+  }
+}

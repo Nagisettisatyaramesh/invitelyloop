@@ -157,3 +157,43 @@
 .quickFunctions > button, .quickFunction + button { width: fit-content; gap: 6px; }
 .quickFunction { position: relative; display: grid; gap: 8px; border: 1px solid #e3d4c2; border-radius: 8px; padding: 12px; background: #faf5ea; }
 .removeFunction { position: absolute; inset: 4px 4px auto auto; width: 36px; height: 36px; display: grid; place-items: center; cursor: pointer; }
+
+/* Header: share the preview (main action) beside continuing to an account draft. */
+.headerActions { display: flex; align-items: center; gap: 8px; }
+.headerActions :is(a, button) { display: inline-flex; align-items: center; gap: 7px; }
+
+/* Share the preview: the link, copy, WhatsApp and open. */
+.shareDialog {
+  width: min(480px, calc(100% - 32px)); margin: auto; padding: 20px 22px 22px;
+  border: 1px solid #ddcdbc; border-radius: 16px; background: #fbf8f2; color: var(--ink);
+  box-shadow: 0 28px 70px #31251840;
+}
+.shareDialog::backdrop { background: #2b211ac4; }
+.shareDialog p { margin: 8px 0 14px; color: var(--ink-2); line-height: 1.5; font-size: .95rem; }
+.shareHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.shareHead h2 { font: 400 1.6rem/1.15 var(--editorial); }
+.shareHead button { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; }
+.shareHead button:hover { background: #eee4d8; }
+.shareLink { width: 100%; min-height: 44px; padding: 9px 11px; border: 1px solid #ddcdbc; border-radius: 8px; background: #fffdf8; color: var(--ink-2); font-size: .85rem; }
+.shareActions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.shareActions :is(a, button) { display: inline-flex; align-items: center; gap: 7px; }
+@media (max-width: 640px) {
+  .headerActions > :first-child { display: none; } /* phones: the one main action */
+}
+
+/* Date and time shown the way an invitation writes it, with the browser's picker over it. */
+.dateField {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  min-height: 44px; padding: 0.55rem 0.7rem; border: 1px solid var(--line-2); border-radius: var(--r); background: var(--surface);
+  color: var(--ink); cursor: pointer;
+}
+.dateField:focus-within { outline: 2px solid var(--gold); outline-offset: 1px; border-color: var(--gold); }
+.dateField svg { flex: none; color: var(--clay-dark); }
+.dateText { font-size: .95rem; }
+.dateText[data-empty] { color: #9a8b7d; }
+.dateNative { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+.dateText { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 640px) {
+  /* On a phone the date takes its own row, so it reads in one line. */
+  .fieldGrid > label:has(.dateField), .fieldGrid > label:has(.dateField) + label:last-child { grid-column: 1 / -1; }
+}

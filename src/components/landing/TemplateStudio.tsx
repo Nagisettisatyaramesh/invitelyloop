@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, RotateCcw, Palette, SlidersHorizontal, Share2, Database, Download } from "lucide-react";
+import { ArrowLeft, RotateCcw, Palette, SlidersHorizontal, Share2, Database, Download, Link2, Copy, ExternalLink, X } from "lucide-react";
 import { displayTitle, FONT_PAIRS, PRESETS } from "@/lib/themes";
-import { applyTemplateDraft, draftKey, googleMapsLink } from "@/lib/template-draft";
+import { draftKey, encodeDraft, googleMapsLink, previewFromDraft } from "@/lib/template-draft";
 import { OPENINGS, type InviteConfig, type PreviewRsvp } from "@/lib/types";
 import { FEATURES } from "@/lib/features";
 import { slugify } from "@/lib/format";
@@ -13,6 +13,7 @@ import { ILLUSTRATED_REVEALS } from "@/lib/mandapam-artwork";
 import type { Template } from "@/lib/templates";
 import styles from "@/app/templates/studio.module.css";
 import { StudioQuickStart } from "./StudioQuickStart";
+import { DateTimeField } from "./DateTimeField";
 import { SecondLanguageFields } from "./SecondLanguageFields";
 import shared from "@/app/landing.module.css";
 
@@ -55,16 +56,11 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
   const frame = useRef<HTMLIFrameElement>(null);
   const router = useRouter();
   const defaults: Record<string, string> = { eyebrow: sample.texts.eyebrow, headline: sample.event.headline };
-  const config = applyTemplateDraft(sample, draft);
+  const config = previewFromDraft(sample, draft);
   const illustratedReveal = ILLUSTRATED_REVEALS[config.theme.openingArt];
   const openingOptions = illustratedReveal
     ? { ...defaultOpeningOptions, mandapam: [illustratedReveal.name, illustratedReveal.hint] }
     : defaultOpeningOptions;
-  config.hosts = {
-    ...config.hosts,
-    name1: draft.name1?.trim() || sample.hosts.name1,
-    name2: draft.name2 ?? sample.hosts.name2,
-  };
   const invalidWhatsApp = config.rsvp.mode === "whatsapp" && !/^\d{8,15}$/.test(draft.whatsapp?.replace(/\D/g, "") ?? "");
   const invalidUpi = Boolean(draft.upiId?.trim()) && !config.extras.gift.upiId;
   const title = displayTitle(config);
@@ -84,7 +80,8 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
 
   useEffect(() => {
     try {
-      const saved = sessionStorage.getItem(draftKey(template.key));
+      // Edits are kept in this browser between visits, not just for the open tab.
+      const saved = localStorage.getItem(draftKey(template.key)) ?? sessionStorage.getItem(draftKey(template.key));
       if (saved) {
         const data = JSON.parse(saved);
         if (data && typeof data === "object") {
@@ -122,7 +119,32 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
 
   function saveDraft(next: Record<string, string>) {
     setDraft(next);
-    try { sessionStorage.setItem(draftKey(template.key), JSON.stringify(next)); } catch { /* Try again on continue. */ }
+    try {
+      localStorage.setItem(draftKey(template.key), JSON.stringify(next));
+      sessionStorage.setItem(draftKey(template.key), JSON.stringify(next)); // read by the draft flow after sign-in
+    } catch { /* Try again on continue. */ }
+  }
+
+  // A link to the visitor's own invitation, carrying their edits, so it can be opened and shared
+  // before an account exists.
+  const [shareOpen, setShareOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const shareDialog = useRef<HTMLDialogElement>(null);
+  const [origin, setOrigin] = useState("");
+  useEffect(() => setOrigin(location.origin), []);
+  const previewLink = `${origin}/templates/${template.key}?embed=1&d=${encodeDraft(draft)}`;
+  useEffect(() => {
+    const dialog = shareDialog.current;
+    if (!dialog) return;
+    if (shareOpen && !dialog.open) dialog.showModal();
+    if (!shareOpen && dialog.open) dialog.close();
+  }, [shareOpen]);
+  async function copyPreviewLink() {
+    try {
+      await navigator.clipboard.writeText(previewLink);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch { /* The link stays selectable in the field. */ }
   }
 
   function update(key: string, value: string) {
@@ -182,13 +204,29 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
         <div className={`${shared.shell} ${styles.headerInner}`}>
           <Link href={`/templates/${template.key}`}><ArrowLeft size={16} /> Back to sample</Link>
           <h1>{template.name}</h1>
-          <button type="button" className={shared.primary} onClick={continueToDraft}>Continue to draft</button>
+          <div className={styles.headerActions}>
+            <button type="button" className={shared.secondary} onClick={continueToDraft}>Continue to draft</button>
+            <button type="button" className={shared.primary} onClick={() => setShareOpen(true)}><Link2 size={16} aria-hidden="true" /> Share preview</button>
+          </div>
         </div>
         <div className={styles.mobileSwitch} role="group" aria-label="Studio view">
           <button type="button" aria-pressed={mobileView === "edit"} onClick={() => switchMobileView("edit")}>Edit</button>
           <button type="button" aria-pressed={mobileView === "preview"} onClick={() => switchMobileView("preview")}>Preview</button>
         </div>
       </header>
+      <dialog ref={shareDialog} className={styles.shareDialog} aria-labelledby="share-title" onClose={() => setShareOpen(false)}>
+        <div className={styles.shareHead}>
+          <h2 id="share-title">Share your invitation</h2>
+          <button type="button" aria-label="Close" onClick={() => setShareOpen(false)}><X size={18} /></button>
+        </div>
+        <p>This link opens your invitation exactly as it looks now. Send it to family to see it, or open it on your phone.</p>
+        <input className={styles.shareLink} readOnly value={previewLink} onFocus={(event) => event.currentTarget.select()} aria-label="Preview link" />
+        <div className={styles.shareActions}>
+          <button type="button" className={shared.primary} onClick={copyPreviewLink}><Copy size={16} aria-hidden="true" /> {copied ? "Copied" : "Copy link"}</button>
+          <a className={shared.secondary} href={`https://wa.me/?text=${encodeURIComponent(`${shareText}\n${previewLink}`)}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+          <a className={shared.secondary} href={previewLink} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" /> Open</a>
+        </div>
+      </dialog>
       {storageError && <p className={styles.error} role="alert">Enable session storage to carry your changes into a draft.</p>}
       <div className={`${shared.shell} ${styles.workspace}`} data-mobile-view={mobileView}>
         <section className={styles.canvas} aria-label="Live invitation preview">
@@ -205,9 +243,12 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
           <nav aria-label="Customization sections">
             <button type="button" aria-pressed={tab === "start"} onClick={() => setTab("start")}>Quick start</button>
             <button type="button" aria-pressed={tab === "design"} onClick={() => setTab("design")}><Palette size={16} /> Design & Reveal</button>
-            <button type="button" aria-pressed={tab === "details"} onClick={() => setTab("details")}><SlidersHorizontal size={16} /> Details & Tiers</button>
+            <button type="button" aria-pressed={tab === "details"} onClick={() => setTab("details")}><SlidersHorizontal size={16} /> Event details</button>
             <button type="button" aria-pressed={tab === "share"} onClick={() => setTab("share")}><Share2 size={16} /> WhatsApp Share</button>
-            <button type="button" aria-pressed={tab === "rsvps"} onClick={() => setTab("rsvps")}><Database size={16} /> {FEATURES.replies ? "RSVPs & JSON" : "JSON"}</button>
+            {/* A developer's view of the configuration: only while developing (or with replies, for test RSVPs). */}
+            {(FEATURES.replies || process.env.NODE_ENV === "development") && (
+              <button type="button" aria-pressed={tab === "rsvps"} onClick={() => setTab("rsvps")}><Database size={16} /> {FEATURES.replies ? "RSVPs & JSON" : "JSON"}</button>
+            )}
           </nav>
           {notice && <p className={styles.notice} role="status">{notice}</p>}
           {tab === "start" ? <StudioQuickStart sample={sample} draft={draft} update={update} onDetails={() => setTab("details")} />
@@ -218,9 +259,13 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
               {fields.filter(([key]) => key !== "name2" || sample.hosts.name2).map(([key, label]) => (
                 <label key={key} className="field" htmlFor={`studio-${key}`}>
                   {label}
-                  <input id={`studio-${key}`} type={key === "dateTime" ? "datetime-local" : "text"}
-                    placeholder={key === "slug" ? slug : key === "name1" || key === "name2" ? sample.hosts[key] : undefined}
-                    value={draft[key] ?? defaults[key] ?? ""} maxLength={250} onChange={event => update(key, event.target.value)} />
+                  {key === "dateTime" ? (
+                    <DateTimeField id={`studio-${key}`} value={draft[key] ?? ""} onChange={value => update(key, value)} />
+                  ) : (
+                    <input id={`studio-${key}`} type="text"
+                      placeholder={key === "slug" ? slug : key === "name1" || key === "name2" ? sample.hosts[key] : undefined}
+                      value={draft[key] ?? defaults[key] ?? ""} maxLength={250} onChange={event => update(key, event.target.value)} />
+                  )}
                 </label>
               ))}
               </div>
@@ -275,7 +320,7 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
               </>}
               <label className="field">
                 Open invitation at
-                <input type="datetime-local" value={draft.unlockAt ?? ""} onChange={event => update("unlockAt", event.target.value)} />
+                <DateTimeField value={draft.unlockAt ?? ""} onChange={value => update("unlockAt", value)} placeholder="Straight away (no countdown)" />
                 <p>Optional. Guests see a countdown until this time in {config.event.timezone}.</p>
               </label>
               {template.type !== "corporate" && <>
