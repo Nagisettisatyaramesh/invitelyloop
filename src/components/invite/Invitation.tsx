@@ -230,6 +230,18 @@ function InvitationContent({ config, slug, guest, preview, onPreviewRsvp }: Prop
   // a slow phone or a script error never shows a blank invitation.
   const [sequence, setSequence] = useState<"off" | "armed" | "play" | "done">("off");
   const [unlocked, setUnlocked] = useState(false);
+  // In the studio's preview a design change (colour, font, foil) shows the finished page at once,
+  // without the opening or the names writing in, so each click is visible immediately.
+  useEffect(() => {
+    if (window.parent === window) return;
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin === window.location.origin && event.data?.type === "invite-show-page") {
+        window.setTimeout(() => setSequence("done"), 0); // after the opening has handed over
+      }
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
   const unlock = useCallback(() => setUnlocked(true), []);
   const heading = useRef<HTMLHeadingElement>(null);
   const musicKey = `${c.music.source}|${c.music.url}|${c.music.youtubeId}|${c.music.youtubeStart}`;
