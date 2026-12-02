@@ -96,8 +96,9 @@ function mapQuery(name: string, line1: string, line2: string) {
 
 // A place in the opening sequence of the first page (see .seq in globals.css). Weddings follow
 // their own timeline (seconds after the opening starts to dissolve): the ornament, the blessing,
-// the names turning in one after the other, the tagline, the date, then the rest.
-const GRAND_AT = [0.45, 0.7, 1.52, 3.18, 3.83, 4.3, 4.75];
+// the names turning in one after the other, the tagline, the date, then the rest. The names
+// begin as the opening clears and the date follows them, so the first page is never empty.
+const GRAND_AT = [0.3, 0.45, 0.7, 1.75, 2.05, 2.35, 2.6];
 const GRAND_MOVE = ["inv-rise .9s", "inv-lift .75s", "inv-lift .75s", "inv-lift .65s", "inv-settle .6s", "inv-lift .8s", "inv-lift .8s"];
 const seqAt = (n: number) => ({ "--seq": n, "--at": `${GRAND_AT[n]}s`, "--move": GRAND_MOVE[n] }) as React.CSSProperties;
 
@@ -343,7 +344,7 @@ function InvitationContent({ config, slug, guest, preview, onPreviewRsvp }: Prop
   useEffect(() => {
     if (sequence !== "play") return;
     // After the first page has played, nothing is held back any more.
-    const id = window.setTimeout(() => setSequence("done"), scale === "grand" ? 6200 : 1900);
+    const id = window.setTimeout(() => setSequence("done"), scale === "grand" ? 4200 : 1900);
     return () => window.clearTimeout(id);
   }, [sequence, scale]);
   const customPhotoFile = c.theme.photo === "custom" ? c.theme.photoUrl : "";

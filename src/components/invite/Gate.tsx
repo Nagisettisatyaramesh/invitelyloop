@@ -72,7 +72,7 @@ declare global {
 
 // A sealed envelope over the page. Tapping the seal is the one user gesture browsers
 // need before audio may start, so the reveal and the music begin together.
-function GateScreen({ style, artwork, useArtworkReveal, english, seal, title, dateLine, hint, invitedLabel, onOpen, onRevealed, painted }: Props) {
+function GateScreen({ style, artwork, useArtworkReveal, english, seal, title, dateLine, hint, invitedLabel, onOpen, onRevealed, onDissolve, painted }: Props) {
   const reduceMotion = useReducedMotion();
   const [scope, animate] = useAnimate<HTMLDivElement>();
   const [opening, setOpening] = useState(false);
@@ -128,6 +128,12 @@ function GateScreen({ style, artwork, useArtworkReveal, english, seal, title, da
       window.setTimeout(() => burstOpening(kind, origin), delay);
     };
     const ease = "easeOut";
+    // The opening fades away over the first page: the page starts its own entrance as the fade
+    // begins, so the two overlap and the guest never looks at an empty screen in between.
+    const dissolve = (at: number, duration: number) => {
+      timer.current = window.setTimeout(() => onDissolve?.(), at * 1000);
+      return [stage!, { opacity: 0 }, { duration, at }] as [HTMLElement, { opacity: number }, { duration: number; at: number }];
+    };
     if (style === "curtain") {
       void animate([
         [part("stationery"), { opacity: 0, y: -12 }, { duration: .25, ease }],
@@ -140,7 +146,7 @@ function GateScreen({ style, artwork, useArtworkReveal, english, seal, title, da
         [part("paintedSeal"), { scale: [1, .9, 1.18], opacity: [1, 1, 0] }, { duration: .5, ease: [.3, .7, .3, 1] }],
         [part("mandapamHint"), { opacity: 0 }, { duration: .2, at: 0 }],
         [part("envelopeHeading"), { y: -14, opacity: 0 }, { duration: .45, at: .12, ease }],
-        [stage, { opacity: 0 }, { duration: .3, at: .42 }],
+        dissolve(.42, .3),
       ]).then(finish);
     } else if (style === "mandapam" && stage) {
       switch (reveal?.kind) {
@@ -151,7 +157,7 @@ function GateScreen({ style, artwork, useArtworkReveal, english, seal, title, da
             [part("ticketBody"), { x: [0, -4, 0], rotate: [0, -3, 0] }, { duration: .5, ease, at: .14 }],
             [part("ticketStamp"), { scale: [1.3, .95, 1], rotate: [-16, -10], opacity: [0, 1, 1] }, { duration: .32, ease, at: .57 }],
             [part("ticketPlane"), { x: [0, 30, 340], y: [0, -6, -190], scale: [1, 1.06, .62], rotate: [0, -4, -12] }, { duration: 1.05, at: .18, ease: [.5, 0, .75, .4] }],
-            [stage, { opacity: 0 }, { duration: .32, at: 1.14 }],
+            dissolve(1.14, .32),
           ]).then(finish);
           break;
         case "scroll":
@@ -161,7 +167,7 @@ function GateScreen({ style, artwork, useArtworkReveal, english, seal, title, da
             [part("scrollRoll"), { y: [0, 112], rotateX: [0, 220] }, { duration: .85, ease: [.27, .66, .24, 1], at: 0 }],
             [part("scrollHint"), { opacity: 0 }, { duration: .18, at: .14 }],
             [part("scrollMessage"), { opacity: [0, 1], y: [12, 0] }, { duration: .46, ease, at: .33 }],
-            [stage, { opacity: 0 }, { duration: .36, at: 1.16 }],
+            dissolve(1.16, .36),
           ]).then(finish);
           break;
         case "lamp":
@@ -174,7 +180,7 @@ function GateScreen({ style, artwork, useArtworkReveal, english, seal, title, da
             [part("lampFlameLeft"), { opacity: [0, 1, .78, 1], scaleY: [.15, 1.23, .86, 1.06] }, { duration: .63, at: .16, ease }],
             [part("lampFlameRight"), { opacity: [0, 1, .76, 1], scaleY: [.15, 1.3, .82, 1.04] }, { duration: .57, at: .23, ease }],
             [part("lampCaption"), { opacity: 0, y: -6 }, { duration: .25, at: 0 }],
-            [stage, { opacity: 0 }, { duration: .45, at: 1.45 }],
+            dissolve(1.45, .45),
           ]).then(finish);
           break;
         case "lotus":
@@ -184,7 +190,7 @@ function GateScreen({ style, artwork, useArtworkReveal, english, seal, title, da
           void animate([
             [part("lotusCaption"), { opacity: 0 }, { duration: .2, at: 0 }],
             [part("lotusBud"), { scale: [1, .94, 1.16] }, { duration: 1.1, at: 0, ease }],
-            [stage, { opacity: 0 }, { duration: .45, at: 1.35 }],
+            dissolve(1.35, .45),
           ]).then(finish);
           break;
         case "letter":
@@ -194,7 +200,7 @@ function GateScreen({ style, artwork, useArtworkReveal, english, seal, title, da
           void animate([
             [part("letterCaption"), { opacity: 0 }, { duration: .2, at: 0 }],
             [part("loveLetter"), { scale: [1, 1.12] }, { duration: 1.2, at: 0, ease }],
-            [stage, { opacity: 0 }, { duration: .42, at: 1.3 }],
+            dissolve(1.3, .42),
           ]).then(finish);
           break;
         case "gift":
@@ -202,7 +208,7 @@ function GateScreen({ style, artwork, useArtworkReveal, english, seal, title, da
           void animate([
             ...giftOpening,
             [part("giftNote"), { opacity: 0 }, { duration: .2, at: 0 }],
-            [stage, { opacity: 0 }, { duration: .4, at: 1.55 }],
+            dissolve(1.55, .4),
           ]).then(finish);
           break;
         default:
@@ -215,7 +221,7 @@ function GateScreen({ style, artwork, useArtworkReveal, english, seal, title, da
             [part("mandapamFold"), { zIndex: 1 }, { duration: .01, at: .36 }],
             [part("envelopeLetter"), { y: ["0%", "-96%", "-112%"], scale: [0.96, 1.03, 1.04] }, { duration: .62, ease: [.22, .74, .28, 1], at: .42 }],
             [part("envelopePocket"), { y: [0, 10], opacity: [1, .35] }, { duration: .36, ease, at: .88 }],
-            [stage, { opacity: 0 }, { duration: .34, at: 1.28 }],
+            dissolve(1.28, .34),
           ]).then(finish);
       }
     } else timer.current = window.setTimeout(finish, 1700);
