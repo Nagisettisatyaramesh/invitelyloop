@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
+import { AgentationToolbar } from "@/components/dev/AgentationToolbar";
 
 const app = process.env.NEXT_PUBLIC_APP_NAME || "Invitely";
 
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         {/* Vercel Analytics only exists on Vercel; elsewhere its script is a 404 on every page. */}
         {process.env.VERCEL && <Analytics />}
+        {process.env.NODE_ENV === "development" && <AgentationToolbar />}
       </body>
     </html>
   );
