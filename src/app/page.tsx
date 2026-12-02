@@ -104,7 +104,7 @@ export default function Landing() {
 
           <section className={`${styles.shell} ${styles.section}`} id="how" aria-labelledby="how-title">
             <div className={styles.centerHeading} data-reveal>
-              <h2 id="how-title">From template to <em>guest list</em></h2>
+              <h2 id="how-title">From template to <em>family chat</em></h2>
             </div>
             <ol className={styles.steps}>
               {steps.map(({ object, title: stepTitle, text }) => (
