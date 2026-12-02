@@ -37,6 +37,19 @@ export function InvitationFrame({ config, title, poster, onEscape }: {
 
   useEffect(() => { escape.current = onEscape; }, [onEscape]);
 
+  // The frame is a whole second page: below the fold it loads only as the visitor scrolls near
+  // it (the browser's own lazy loading starts far too early for this), the poster stands in.
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || near) return;
+    const watch = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) setNear(true);
+    }, { rootMargin: "600px 0px" });
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [near]);
+
   // The invitation is laid out at a real phone's width (390 px, as on a guest's phone) and
   // scaled down to fit the frame, so nothing is squeezed into a smaller viewport.
   useEffect(() => {
@@ -83,6 +96,6 @@ export function InvitationFrame({ config, title, poster, onEscape }: {
 
   return <div ref={box} className={styles.frame} data-ready={acknowledged}>
     <div className={styles.poster} aria-hidden="true">{poster}</div>
-    <iframe ref={frame} title={title} src="/preview?display=1" tabIndex={acknowledged ? 0 : -1} />
+    <iframe ref={frame} title={title} src={near ? "/preview?display=1" : undefined} tabIndex={acknowledged ? 0 : -1} />
   </div>;
 }
