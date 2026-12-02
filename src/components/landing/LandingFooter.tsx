@@ -18,16 +18,10 @@ const columns: { title: string; links: [string, string][] }[] = [
     title: "Product",
     links: [
       ["How it works", "/#how"],
+      ["Openings", "/#openings"],
       ["Features", "/#features"],
       ["Pricing", "/#pricing"],
       ["FAQ", "/#faq"],
-    ],
-  },
-  {
-    title: "Legal",
-    links: [
-      ["Privacy", "/privacy"],
-      ["Terms", "/terms"],
     ],
   },
 ];
@@ -38,11 +32,14 @@ export function LandingFooter() {
     <footer className={styles.footer}>
       <div className={`${styles.shell} ${styles.footerInner}`}>
         <div className={styles.footerIntro}>
+          <Link href="/" className={styles.footerWordmark}>
+            <span>Invite L<span className={styles.footerLoop} role="img" aria-label="oo" />p</span>
+          </Link>
           <p>Beautiful invitations. One simple link.</p>
           {contact && <a className={styles.footerContact} href={`mailto:${contact}`}>{contact}</a>}
         </div>
         {columns.map(({ title, links }) => (
-          <nav key={title} aria-label={title}>
+          <nav key={title} className={styles.footerLinks} aria-label={`Footer ${title.toLowerCase()}`}>
             <h2>{title}</h2>
             {links.map(([label, href]) => (
               <Link key={href} href={href}>{label}</Link>
@@ -50,12 +47,15 @@ export function LandingFooter() {
           </nav>
         ))}
         <div className={styles.footerBottom}>
-          <Link href="/" aria-label="Invitely home" className={styles.footerWordmark}>invitely<span>.</span></Link>
           <div className={styles.footerUtilities}>
-            <p>© {new Date().getUTCFullYear()} Invitely</p>
-            <p>Animated emoji: <a href="https://googlefonts.github.io/noto-emoji-animation/" target="_blank" rel="noopener noreferrer">Noto Emoji</a> by Google, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p>
-            <a href="#" className={styles.footerTop}>Back to top <ArrowUp size={15} aria-hidden="true" /></a>
+            <p>© {new Date().getUTCFullYear()} Invite Loop</p>
+            <nav aria-label="Legal">
+              <Link href="/privacy">Privacy</Link>
+              <Link href="/terms">Terms</Link>
+            </nav>
           </div>
+          <a href="#" className={styles.footerTop}>Back to top <span><ArrowUp size={16} aria-hidden="true" /></span></a>
+          <p className={styles.footerCredit}>Animated <a href="https://googlefonts.github.io/noto-emoji-animation/" target="_blank" rel="noopener noreferrer">Noto Emoji</a> by Google · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p>
         </div>
       </div>
     </footer>

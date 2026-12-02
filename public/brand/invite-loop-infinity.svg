@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="28" viewBox="0 0 44 28" fill="none">
+  <defs>
+    <path id="bridge" d="M12 6C16 6 19 10.5 22 14S28 22 32 22"/>
+    <mask id="crossing" maskUnits="userSpaceOnUse" x="0" y="0" width="44" height="28">
+      <path fill="white" d="M0 0h44v28H0z"/>
+      <use href="#bridge" stroke="black" stroke-width="8.8"/>
+    </mask>
+  </defs>
+  <g stroke="#a62f37" stroke-width="4.8" stroke-linecap="round">
+    <path mask="url(#crossing)" d="M12 6C16 6 19 10.5 22 14S28 22 32 22C37 22 40.5 18.4 40.5 14S37 6 32 6C28 6 25 10.5 22 14S16 22 12 22C7 22 3.5 18.4 3.5 14S7 6 12 6Z"/>
+    <use href="#bridge"/>
+  </g>
+</svg>

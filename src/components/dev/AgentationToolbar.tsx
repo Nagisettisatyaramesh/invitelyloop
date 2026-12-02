@@ -10,5 +10,5 @@ import { Agentation } from "agentation";
 export function AgentationToolbar() {
   const [topLevel, setTopLevel] = useState(false);
   useEffect(() => setTopLevel(window.self === window.top), []);
-  return topLevel ? <Agentation endpoint="http://localhost:4747" appName="Invitely" className="agentation-dev" /> : null;
+  return topLevel ? <Agentation endpoint="http://localhost:4747" appName="Invite Loop" className="agentation-dev" /> : null;
 }

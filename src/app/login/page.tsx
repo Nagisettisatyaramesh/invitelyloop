@@ -3,6 +3,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { backendFetch } from "@/lib/backend/client";
 import { safeNext } from "@/lib/next-path";
+import { BRAND } from "@/lib/brand";
 
 // Passwordless sign-in: the backend emails a link that signs you in. In development the
 // link is printed to the backend's log instead.
@@ -17,7 +18,7 @@ function LoginForm() {
   const [sent, setSent] = useState(false);
   const [error, setError] = useState(params.get("error") === "link" ? "That sign-in link has expired or was already used. Ask for a new one below." : "");
   const [wait, setWait] = useState(0); // seconds until another link can be requested
-  const app = process.env.NEXT_PUBLIC_APP_NAME || "Invitely";
+  const app = BRAND;
 
   useEffect(() => {
     if (wait <= 0) return;

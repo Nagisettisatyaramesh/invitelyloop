@@ -11,7 +11,7 @@ import styles from "./templates.module.css";
 import { FEATURES } from "@/lib/features";
 
 export const metadata: Metadata = {
-  title: "Invitation templates | Invitely",
+  title: "Invitation templates",
   description: "Browse live invitation designs for weddings, birthdays, and other celebrations. Find a template and make it yours.",
 };
 

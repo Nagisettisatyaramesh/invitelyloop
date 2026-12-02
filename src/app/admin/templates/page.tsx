@@ -4,7 +4,7 @@ import { api, currentUser } from "@/lib/backend/server";
 import { TEMPLATES } from "@/lib/templates";
 import { TemplateAdmin, type StoredTemplate } from "./TemplateAdmin";
 
-export const metadata: Metadata = { title: "Template admin | Invitely", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "Template admin", robots: { index: false, follow: false } };
 
 export default async function TemplateAdminPage() {
   const user = await currentUser();

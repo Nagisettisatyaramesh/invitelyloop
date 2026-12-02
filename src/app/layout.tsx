@@ -2,18 +2,18 @@ import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { AgentationToolbar } from "@/components/dev/AgentationToolbar";
+import { BRAND } from "@/lib/brand";
 
-const app = process.env.NEXT_PUBLIC_APP_NAME || "Invitely";
 
 // Absolute links for every page's link previews (the production address on Vercel).
 const deploymentUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || (deploymentUrl ? `https://${deploymentUrl}` : "http://localhost:3000")),
-  title: app,
+  title: { default: BRAND, template: `%s · ${BRAND}` },
   description: "Invitations people open with the sound on.",
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: app },
+  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: BRAND },
 };
 
 export const viewport: Viewport = {

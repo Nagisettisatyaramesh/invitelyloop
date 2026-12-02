@@ -30,6 +30,7 @@ import mandapam from "./mandapam.module.css";
 import { Baby, Bike, Bus, CalendarHeart, Car, ChevronDown, ChevronLeft, ChevronRight, MapPin, Phone, Shirt, TrainFront, UserRound, WineOff, X } from "lucide-react";
 import { PhotoSlider } from "./PhotoSlider";
 import { DayNote } from "./DayNote";
+import { BRAND } from "@/lib/brand";
 
 type Props = {
   onPreviewRsvp?: (reply: PreviewRsvp) => void;
@@ -1348,7 +1349,7 @@ function InvitationContent({ config, slug, guest, preview, onPreviewRsvp }: Prop
           )}
           {!preview && (
             <p className="dim mt-4 text-center text-[0.75rem] opacity-70">
-              Made with {process.env.NEXT_PUBLIC_APP_NAME || "Invitely"}
+              Made with {BRAND}
             </p>
           )}
         </footer>

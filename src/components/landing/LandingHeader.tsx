@@ -47,8 +47,11 @@ export function LandingHeader({ createHref, activePage }: { createHref: string; 
     }}>
       <div className={`${styles.shell} ${styles.headerInner}`}>
         <Link href="/" className={styles.brand}>
-          <img className={styles.brandMark} src="/brand/stationery-mark.svg" width={32} height={32} alt="" />
-          invitely<span>.</span>
+          <span>
+            Invite L
+            <img className={styles.brandMark} src="/brand/invite-loop-infinity.svg" width={44} height={28} alt="oo" />
+            p
+          </span>
         </Link>
         <nav ref={navigation} id="landing-navigation" className={styles.nav} data-open={open} aria-label="Main navigation">
           {links.map(([label, anchor]) => {

@@ -12,17 +12,18 @@ import { OpeningStyles } from "@/components/landing/OpeningStyles";
 import { RsvpDemo } from "@/components/landing/RsvpDemo";
 import { FAQ } from "@/components/landing/data";
 import styles from "./landing.module.css";
+import { BRAND } from "@/lib/brand";
 
-const title = "Invitely - Beautiful Digital Invitations for Every Celebration";
+const title = `${BRAND} - Beautiful Digital Invitations for Every Celebration`;
 const description = "Create beautiful online invitations for weddings, birthdays and special celebrations. Share one simple link on WhatsApp with timings, directions and music.";
 const createHref = "/templates";
 
-const socialImage = { url: "/og-invitely.png", width: 1200, height: 630, alt: "Invitely digital invitations with a West Godavari courtyard illustration" };
+const socialImage = { url: "/og-invite-loop.jpg", width: 1200, height: 630, alt: "Invite Loop digital invitations with a West Godavari courtyard illustration" };
 
 export const metadata: Metadata = {
-  title,
+  title: { absolute: title },
   description,
-  openGraph: { title, description, type: "website", siteName: "Invitely", images: [socialImage] },
+  openGraph: { title, description, type: "website", siteName: BRAND, images: [socialImage] },
   twitter: { card: "summary_large_image", title, description, images: [socialImage] },
 };
 
@@ -203,7 +204,7 @@ export default function Landing() {
                   </div>
                   <p className={styles.personalLink} aria-hidden="true">
                     <Link2 size={13} strokeWidth={1.8} />
-                    <span>invitely.in/aarav-meera/</span>
+                    <span>inviteloop.in/aarav-meera/</span>
                     <span className={styles.roll}>
                       <span>ramesh</span>
                       <span>priya-arjun</span>

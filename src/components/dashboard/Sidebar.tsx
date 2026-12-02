@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Building2, Calendar, FileText, Home, LayoutGrid, Mail, Settings, Sparkles, Users, Users2, Wallet } from "lucide-react";
+import { BRAND } from "@/lib/brand";
 
 const NAV = [
   { key: "overview", icon: Home, label: "Overview", href: (id: string) => `/dashboard/${id}` },
@@ -45,7 +46,7 @@ export function Sidebar({ id, title, dateLabel }: { id: string; title: string; d
     <aside aria-label="Main" className="hidden shrink-0 flex-col border-r px-2.5 py-[22px] md:flex md:w-[72px] xl:w-[236px] xl:px-4" style={{ borderColor: "var(--line)", background: "var(--paper)" }}>
       <Link href="/" className="m-dis px-0 text-xl xl:px-3 xl:text-[23px]" style={{ textAlign: "center" }}>
         <span className="xl:hidden">K</span>
-        <span className="hidden xl:inline">{process.env.NEXT_PUBLIC_APP_NAME || "Invitely"}</span>
+        <span className="hidden xl:inline">{BRAND}</span>
       </Link>
 
       <Link

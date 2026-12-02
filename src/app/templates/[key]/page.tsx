@@ -6,6 +6,7 @@ import { TemplatePreview } from "@/components/landing/TemplatePreview";
 import { decodeDraft, previewFromDraft } from "@/lib/template-draft";
 import { displayTitle } from "@/lib/themes";
 import { catalogFilters, catalogQuery, PUBLIC_TEMPLATES, matchingTemplates, type CatalogParams } from "../catalog";
+import { BRAND } from "@/lib/brand";
 
 // `d`: a visitor's own edits from the studio, shared as a preview link (see encodeDraft).
 // `g` and `c`: the guest the link was made for, and the ceremonies they are invited to.
@@ -35,12 +36,12 @@ export async function generateMetadata({ params, searchParams }: Params): Promis
     const image = { url: `/templates/${template.key}/og?d=${d}${g ? `&g=${encodeURIComponent(g.slice(0, 60))}` : ""}`, width: 1200, height: 630, alt: `${title} invitation` };
     const description = "Open the invitation for the ceremonies, directions and music.";
     return {
-      title: `${title} · You're invited`, description, robots: { index: false },
-      openGraph: { title: `${title} · You're invited`, description, type: "website", siteName: "Invitely", images: [image] },
+      title: { absolute: `${title} · You're invited` }, description, robots: { index: false },
+      openGraph: { title: `${title} · You're invited`, description, type: "website", siteName: BRAND, images: [image] },
       twitter: { card: "summary_large_image", title: `${title} · You're invited`, description, images: [image] },
     };
   }
-  return { title: template ? `${template.name} · Invitely templates` : "Invitation template", description: template?.blurb };
+  return { title: template ? `${template.name} · Invitation template` : "Invitation template", description: template?.blurb ?? `An illustrated invitation design from ${BRAND}.` };
 }
 
 export default async function TemplatePage({ params, searchParams }: Params) {

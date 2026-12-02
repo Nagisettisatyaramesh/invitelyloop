@@ -3,11 +3,12 @@ import { redirect } from "next/navigation";
 
 import { currentUser } from "@/lib/backend/server";
 import { signOut } from "./actions";
+import { BRAND } from "@/lib/brand";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await currentUser();
   if (!user) redirect("/login");
-  const app = process.env.NEXT_PUBLIC_APP_NAME || "Invitely";
+  const app = BRAND;
   return (
     <div className="min-h-screen">
       <header className="border-b bg-white" style={{ borderColor: "var(--line)" }}>
