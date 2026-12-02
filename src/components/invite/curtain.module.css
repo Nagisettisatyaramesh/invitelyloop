@@ -124,7 +124,7 @@
   z-index: -1;
   inset-block: 0;
   width: min(100%, 67vh);
-  background: #f4edda var(--mandapam-artwork) center / cover no-repeat;
+  background: #f4edda var(--gate-cover, var(--mandapam-artwork)) center / cover no-repeat;
   box-shadow: 0 0 40px #5840211c;
 }
 
@@ -222,7 +222,7 @@
 .envelopeLetter {
   z-index: 2; inset: 9% 8% 12%; border: 1px solid #d5bb87; border-radius: 3px;
   display: grid; align-content: center; gap: 4px; padding: 8px;
-  background: #fff5de var(--mandapam-artwork) center 82% / cover no-repeat;
+  background: #fff5de var(--gate-small, var(--mandapam-artwork)) center 82% / cover no-repeat;
   outline: 1px solid #ab905b; outline-offset: -5px;
   box-shadow: 0 4px 9px #38291d36;
   color: #304334;
@@ -264,7 +264,7 @@
   color: var(--art-ink, #2a3f30);
   background: #f4edda;
 }
-.mandapamThumb img { z-index: -1; object-fit: cover; object-position: center bottom; }
+.mandapamThumb img { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; object-fit: cover; object-position: center bottom; }
 .mandapamThumb span {
   position: absolute;
   inset-inline: 8%;
@@ -453,7 +453,7 @@
 .ticket { display: grid; grid-template-columns: minmax(0,1fr) 29%; min-height: 86px; }
 .ticketBody {
   position: relative; display: grid; place-content: center start; gap: 5px; padding: 12px; text-align: start;
-  background: linear-gradient(90deg,#fcf0da 33%,#fcf0daf2 53%,#fcf0da55 100%), var(--mandapam-artwork) right 76% / 100% auto;
+  background: linear-gradient(90deg,#fcf0da 33%,#fcf0daf2 53%,#fcf0da55 100%), var(--gate-small, var(--mandapam-artwork)) right 76% / 100% auto;
   border: 1px solid #8897a1; border-inline-end: 0; border-radius: 5px 0 0 5px;
   box-shadow: -4px 7px 12px #363d3c23;
 }
@@ -537,7 +537,7 @@
 .lampFlameCenter { bottom: 13.45%; }
 
 .mandapam[data-reveal-kind=gift] .mandapamArtwork {
-  background-image: linear-gradient(transparent 49%, #fff0d3 76%), var(--mandapam-artwork);
+  background-image: linear-gradient(transparent 49%, #fff0d3 76%), var(--gate-cover, var(--mandapam-artwork));
 }
 .mandapam[data-reveal-kind=gift] .mandapamEnvelope {
   width: min(65vw, 220px); aspect-ratio: auto; margin-top: clamp(28px,5vh,44px);

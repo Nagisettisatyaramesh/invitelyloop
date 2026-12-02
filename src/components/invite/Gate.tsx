@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useAnimate, useReducedMotion } from "motion/react";
 import { giftOpening, OpeningGift } from "./OpeningGift";
 import styles from "./curtain.module.css";
-import { ILLUSTRATED_REVEALS, type MandapamArtwork } from "@/lib/mandapam-artwork";
+import { artworkAt, ILLUSTRATED_REVEALS, MANDAPAM_ARTWORK, type MandapamArtwork } from "@/lib/mandapam-artwork";
 import type { Opening } from "@/lib/types";
 import { CandlesReveal, ScratchReveal } from "./Reveals";
 import { LottieArt, type LottieArtHandle } from "./LottieArt";
@@ -105,7 +105,32 @@ function GateScreen({ style, artwork, useArtworkReveal, english, seal, title, da
   useEffect(() => () => {
     if (timer.current !== null) window.clearTimeout(timer.current);
   }, []);
+  const [sharpCover, setSharpCover] = useState(false);
+  useEffect(() => {
+    const src = ILLUSTRATED_REVEALS[artwork]?.before ?? MANDAPAM_ARTWORK[artwork];
+    if (style !== "mandapam" || !useArtworkReveal || painted || !src) return;
+    let cancelled = false;
+    const fetchFull = () => {
+      const image = new Image();
+      image.onload = () => { if (!cancelled) setSharpCover(true); };
+      image.src = src;
+    };
+    if (document.readyState === "complete") fetchFull();
+    else window.addEventListener("load", fetchFull, { once: true });
+    return () => {
+      cancelled = true;
+      window.removeEventListener("load", fetchFull);
+    };
+  }, [style, artwork, useArtworkReveal, painted]);
   const reveal = style === "mandapam" && useArtworkReveal && !painted ? ILLUSTRATED_REVEALS[artwork] : undefined;
+  // A bundled painting shows its 720 px copy first, which on a slow connection arrives in a
+  // fraction of the time; the full painting is fetched once the page has loaded and replaces it.
+  const coverSrc = reveal?.before ?? (useArtworkReveal ? MANDAPAM_ARTWORK[artwork] : undefined);
+  // The small pictures inside the opening (the letter in the envelope, the ticket) take the 360 px copy.
+  const cover = coverSrc && useArtworkReveal ? {
+    "--gate-cover": `url("${sharpCover ? coverSrc : artworkAt(coverSrc, 720)}")`,
+    "--gate-small": `url("${artworkAt(MANDAPAM_ARTWORK[artwork], 360)}")`,
+  } as React.CSSProperties : undefined;
   if (gone) return null;
 
   const open = () => {
@@ -279,7 +304,7 @@ function GateScreen({ style, artwork, useArtworkReveal, english, seal, title, da
 
   if (style === "mandapam") {
     return (
-      <div ref={scope} className={styles.mandapam} data-invitation-opening data-artwork={artwork} data-opening={opening} data-reveal-kind={reveal?.kind} data-painted={painted || undefined}>
+      <div ref={scope} className={styles.mandapam} style={cover} data-invitation-opening data-artwork={artwork} data-opening={opening} data-reveal-kind={reveal?.kind} data-painted={painted || undefined}>
         {painted ? (
           <div className={styles.paintedOpening}>
             <div className={styles.envelopeHeading}>
@@ -295,8 +320,7 @@ function GateScreen({ style, artwork, useArtworkReveal, english, seal, title, da
             <p id={hintId} className={styles.mandapamHint}>{hint}</p>
           </div>
         ) : <>
-        <div className={styles.mandapamArtwork} aria-hidden="true"
-          style={reveal?.before ? { "--mandapam-artwork": `url("${reveal.before}")` } as React.CSSProperties : undefined}>
+        <div className={styles.mandapamArtwork} aria-hidden="true">
           {reveal?.kind === "ticket" && <span className={styles.ticketPlane}><LottieArt name="airplane-sky" loop className={styles.fill} /></span>}
           {reveal?.kind === "lamp" && <>
             <span className={styles.lampShade} /><span className={styles.lampHalo} /><span className={styles.lampWash} />

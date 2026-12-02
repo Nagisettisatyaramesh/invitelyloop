@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, CalendarDays } from "lucide-react";
-import { MANDAPAM_ARTWORK } from "@/lib/mandapam-artwork";
+import { MANDAPAM_ARTWORK, artworkAt } from "@/lib/mandapam-artwork";
 import styles from "@/app/landing.module.css";
 
 const previews = [
@@ -66,7 +66,7 @@ export function HeroPreview() {
             </div>
           </div>
           <div className={styles.previewPhone} key={key}>
-            <div className={styles.previewArtwork} aria-hidden="true" style={{ backgroundImage: `url("${MANDAPAM_ARTWORK[artwork]}")` }} />
+            <div className={styles.previewArtwork} aria-hidden="true" style={{ backgroundImage: `url("${artworkAt(MANDAPAM_ARTWORK[artwork], 720)}")` }} />
             <div className={styles.previewInvitation}>
               <p className={styles.previewKicker}>{line}</p>
               <p className={styles.previewNames}>{name}</p>

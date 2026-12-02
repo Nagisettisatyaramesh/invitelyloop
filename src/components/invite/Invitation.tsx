@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } from "react";
+import { preload } from "react-dom";
 import type { InviteConfig, PreviewRsvp, ScheduleItem } from "@/lib/types";
-import { artworkSrc, SCENE_LAYOUTS } from "@/lib/mandapam-artwork";
+import { artworkAt, artworkSrc, ILLUSTRATED_REVEALS, SCENE_LAYOUTS } from "@/lib/mandapam-artwork";
 import { ceremonyOf, PAINTED_SCENES } from "@/lib/painted-scenes";
 import { PaintedScene } from "./PaintedScene";
 import { BirthdaySurprise } from "./BirthdaySurprise";
@@ -320,6 +321,12 @@ function InvitationContent({ config, slug, guest, preview, onPreviewRsvp }: Prop
   const website = c.theme.layout === "website";
   const hasGate = !website && c.theme.opening !== "none";
   const illustrated = !website && c.theme.opening === "mandapam";
+  // The painting is the first thing a guest sees (as a CSS background the browser would find it
+  // only after the styles): fetch it ahead of everything else, its 720 px copy first.
+  if (illustrated && !painted) {
+    const cover = (!c.theme.openingArtUrl && ILLUSTRATED_REVEALS[c.theme.openingArt]?.before) || artworkSrc(c.theme);
+    preload(artworkAt(cover, 720), { as: "image", fetchPriority: "high" });
+  }
   const focusedReveal = !website && c.theme.opening !== "envelope" && c.theme.opening !== "none";
 
   useEffect(() => {

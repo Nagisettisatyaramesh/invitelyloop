@@ -141,3 +141,21 @@ export function mandapamArtwork(value: unknown): MandapamArtwork {
     ? value as MandapamArtwork
     : "temple";
 }
+
+// Smaller copies of the bundled paintings (scripts/artwork-sizes.mjs): 360 and 720 px wide,
+// beside the 1024 px original. Uploaded artwork has none and is used as it is.
+const SIZED_WIDTHS = [360, 720] as const;
+const sizedName = (src: string) => /^\/landing\/([\w-]+)\.webp$/.exec(src)?.[1];
+const bundled = new Set<string>([...Object.values(MANDAPAM_ARTWORK), ...Object.values(ILLUSTRATED_REVEALS).flatMap((r) => (r?.before ? [r.before] : []))]);
+
+// For <img srcSet>: every size, so the browser picks the one the card needs.
+export function artworkSrcSet(src: string): string | undefined {
+  const name = bundled.has(src) && sizedName(src);
+  return name ? [...SIZED_WIDTHS.map((w) => `/landing/sizes/${name}-${w}.webp ${w}w`), `${src} 1024w`].join(", ") : undefined;
+}
+
+// One size, for a CSS background that is shown small (or as a quick first layer).
+export function artworkAt(src: string, width: (typeof SIZED_WIDTHS)[number]): string {
+  const name = bundled.has(src) && sizedName(src);
+  return name ? `/landing/sizes/${name}-${width}.webp` : src;
+}

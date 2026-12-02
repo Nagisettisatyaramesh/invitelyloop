@@ -29,6 +29,8 @@
   mask-image: linear-gradient(transparent, black 34%);
   pointer-events: none;
 }
+/* Hidden under the closed envelope: the painting loads for the envelope first. */
+:global(.inv):has([data-invitation-opening]) .hero::after { background-image: none; }
 
 .hero h1 {
   font-style: normal;

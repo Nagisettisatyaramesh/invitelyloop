@@ -892,6 +892,9 @@ html { scroll-behavior: smooth; scroll-padding-top: 88px; }
   -webkit-mask: var(--event-art) center / contain no-repeat;
   mask: var(--event-art) center / contain no-repeat;
 }
+/* Under the closed envelope they are not seen yet: they load once it opens, so the painting the
+   guest is looking at gets the connection to itself. */
+.inv:has([data-invitation-opening]) .event-art { -webkit-mask: none; mask: none; }
 .inv[data-skin=classic] .event-art { width: 88px; background: color-mix(in srgb, var(--cl-gold) 75%, var(--cl-maroon)); }
 
 /* Ceremony cards, calmer: a smaller title, date and time as one quiet line, the calendar links
@@ -939,6 +942,8 @@ html { scroll-behavior: smooth; scroll-padding-top: 88px; }
   pointer-events: none;
 }
 @media (max-width: 560px) { .inv[data-scene] .scene-backdrop { width: 100%; } }
+/* Hidden under the closed envelope: the painting loads for the envelope first. */
+.inv[data-scene]:has([data-invitation-opening]) .scene-backdrop { background-image: none; }
 .inv[data-scene] main { position: relative; z-index: 1; }
 .inv[data-scene] main #top {
   border: 0;

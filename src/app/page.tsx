@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Link2, Mail, MapPin, Music2, Send } from "lucide-react";
-import { MANDAPAM_ARTWORK } from "@/lib/mandapam-artwork";
+import { MANDAPAM_ARTWORK, artworkAt } from "@/lib/mandapam-artwork";
 import { Faq } from "@/components/landing/Faq";
 import { InvitationCollection } from "@/components/landing/InvitationCollection";
 import { LandingHeader } from "@/components/landing/LandingHeader";
@@ -39,7 +39,7 @@ function StepObject({ kind }: { kind: (typeof steps)[number]["object"] }) {
   if (kind === "fan") {
     return (
       <span className={styles.stepFan} aria-hidden="true">
-        {(["lotus", "andhra-mangalagiri", "henna"] as const).map((art) => <span key={art} style={{ backgroundImage: `url("${MANDAPAM_ARTWORK[art]}")` }} />)}
+        {(["lotus", "andhra-mangalagiri", "henna"] as const).map((art) => <span key={art} style={{ backgroundImage: `url("${artworkAt(MANDAPAM_ARTWORK[art], 360)}")` }} />)}
       </span>
     );
   }
@@ -84,7 +84,7 @@ export default function Landing() {
             <div className={styles.heroVisual}><HeroPreview /></div>
             <Link href="/templates" className={styles.heroDesigns}>
               <span className={styles.heroThumbs} aria-hidden="true">
-                {heroThumbs.map(art => <span key={art} style={{ backgroundImage: `url("${MANDAPAM_ARTWORK[art]}")` }} />)}
+                {heroThumbs.map(art => <span key={art} style={{ backgroundImage: `url("${artworkAt(MANDAPAM_ARTWORK[art], 360)}")` }} />)}
               </span>
               <span>See the illustrated collection <ArrowRight size={15} aria-hidden="true" /></span>
             </Link>
@@ -137,7 +137,7 @@ export default function Landing() {
                     <div className={styles.shareMessage}>
                       <p>Join us for our Roce and dinner in the courtyard.</p>
                       <Link href="/templates/goan-roce" className={styles.shareInvitation}>
-                        <div className={styles.shareArtwork} style={{ backgroundImage: `url("${MANDAPAM_ARTWORK.goanRoce}")` }} aria-hidden="true" />
+                        <div className={styles.shareArtwork} style={{ backgroundImage: `url("${artworkAt(MANDAPAM_ARTWORK.goanRoce, 720)}")` }} aria-hidden="true" />
                         <div className={styles.shareDetails}>
                           <div>
                             <strong>Joel &amp; Alina</strong>

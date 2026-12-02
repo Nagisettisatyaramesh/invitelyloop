@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { FONT_PAIRS, PRESETS } from "@/lib/themes";
 import { language } from "@/lib/languages";
 import { SCENES } from "@/lib/scenes";
@@ -6,11 +5,12 @@ import { PHOTOS } from "@/lib/photos";
 import { WASHES } from "@/components/invite/Watercolor";
 import { upcomingSampleDate, type Template } from "@/lib/templates";
 import curtainStyles from "@/components/invite/curtain.module.css";
-import { artworkSrc } from "@/lib/mandapam-artwork";
+import { artworkSrc, artworkSrcSet } from "@/lib/mandapam-artwork";
 
 // A small card showing a template's colours, script and crest. The real, fully live
 // version opens from the template page.
-export function TemplateThumb({ t }: { t: Template }) {
+// `sizes`: how wide the card is shown, so the browser fetches a painting of about that size.
+export function TemplateThumb({ t, sizes = "(max-width: 700px) 50vw, 300px", eager = false }: { t: Template; sizes?: string; eager?: boolean }) {
   const c = PRESETS[t.preset].colors;
   const lang = language(t.language);
   const display = (t.fonts === "schola-geist" || t.fonts === "geist") ? FONT_PAIRS[t.fonts].display : lang.script ? `'${lang.script.family}', 'Bodoni Moda', serif` : "'Bodoni Moda', Didot, serif";
@@ -18,10 +18,12 @@ export function TemplateThumb({ t }: { t: Template }) {
   const names = s.name2 ? `${s.name1}\n&\n${s.name2}` : s.subline ? `${s.name1}\n${s.subline}` : s.name1;
   if (t.opening === "mandapam") {
     const artwork = t.openingArt ?? "temple";
+    const src = artworkSrc({ openingArt: artwork, openingArtUrl: t.artworkUrl });
     const title = s.name2 ? `${s.name1} & ${s.name2}` : artwork === "cradle" ? s.name1 : [s.name1, s.subline].filter(Boolean).join(" ");
     return (
       <div aria-hidden="true" className={curtainStyles.mandapamThumb} data-artwork={artwork}>
-        <Image src={artworkSrc({ openingArt: artwork, openingArtUrl: t.artworkUrl })} alt="" fill unoptimized />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} srcSet={artworkSrcSet(src)} sizes={sizes} alt="" loading={eager ? "eager" : "lazy"} decoding="async" />
         <span style={{ fontFamily: display, fontSize: "clamp(1.1rem, 10cqi, 2rem)" }}>{title}</span>
       </div>
     );
