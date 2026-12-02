@@ -144,6 +144,9 @@ export function defaultConfig(type: EventType, name1 = "", name2 = "", opts: Con
 }
 
 // Fills any fields a stored config is missing (older rows, partial saves).
+// Links a guest can tap: only web addresses (never javascript: or data: ones).
+const webLink = (value: unknown) => (typeof value === "string" && /^https?:\/\/\S+$/i.test(value.trim()) ? value.trim() : "");
+
 export function normalizeConfig(raw: unknown, type: EventType = "wedding"): InviteConfig {
   const r = (raw && typeof raw === "object" ? raw : {}) as Partial<InviteConfig>;
   const language = r.event?.language === "ml" ? "en" : r.event?.language || "en";
@@ -156,8 +159,8 @@ export function normalizeConfig(raw: unknown, type: EventType = "wedding"): Invi
     hosts: { ...d.hosts, ...(r.hosts ?? {}) },
     event: { ...d.event, ...(r.event ?? {}), type, language },
     labels: { ...d.labels, ...labels },
-    venue: { ...d.venue, ...(r.venue ?? {}) },
-    schedule: Array.isArray(r.schedule) ? r.schedule : d.schedule,
+    venue: { ...d.venue, ...(r.venue ?? {}), mapsUrl: webLink(r.venue?.mapsUrl ?? d.venue.mapsUrl) },
+    schedule: Array.isArray(r.schedule) ? r.schedule.map((item) => ({ ...item, mapsUrl: webLink(item?.mapsUrl) })) : d.schedule,
     story: r.story ?? d.story,
     storyLabel: r.storyLabel ?? d.storyLabel,
     photos: Array.isArray(r.photos) ? r.photos : d.photos,
