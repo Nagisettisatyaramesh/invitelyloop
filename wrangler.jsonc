@@ -5,11 +5,20 @@
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // Served at https://invite-loop.inviteloop.workers.dev; no per-version preview addresses.
+  "workers_dev": true,
+  "preview_urls": false,
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   // Hosts, invitations, designs, counts and the admin log. Same schema as drizzle/ (D1 is SQLite).
-  "d1_databases": [{ "binding": "DB", "database_name": "invite-loop", "migrations_dir": "drizzle" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "invite-loop", "database_id": "9e0f8233-5089-473d-bcbd-0b279bb02057", "migrations_dir": "drizzle" }],
   // Images admins upload for new design cards, served at /files/<name>.
   "r2_buckets": [{ "binding": "UPLOADS", "bucket_name": "invite-loop-uploads" }],
+  // Live settings that are not secret (the secrets: wrangler secret put BETTER_AUTH_SECRET,
+  // GOOGLE_CLIENT_SECRET, ADMIN_EMAILS). .dev.vars replaces these for npm run preview.
+  "vars": {
+    "BETTER_AUTH_URL": "https://invite-loop.inviteloop.workers.dev",
+    "GOOGLE_CLIENT_ID": "1092444171391-1o8p3nbe4hoeufrq5o4aphsa60k5s1ne.apps.googleusercontent.com"
+  },
   // Minified, so the worker stays inside the free plan's 3 MiB (compressed) limit.
   "minify": true,
   "observability": { "enabled": true }
