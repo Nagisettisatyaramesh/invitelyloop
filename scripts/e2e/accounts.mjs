@@ -116,6 +116,14 @@ try {
   await row.getByText("Taken down").waitFor();
   res = await gp.goto(`${BASE}/s/${slug}`);
   check(res.status() === 404, "a taken-down invitation is 'not available' to guests");
+  // Copying a taken-down invitation cannot bring it back.
+  await hp.goto(`${BASE}/dashboard`);
+  const downCard = hp.locator("li", { hasText: "Taken down" }).first();
+  check(await downCard.isVisible(), "the host sees it marked as taken down");
+  await downCard.getByRole("button", { name: "Duplicate" }).click();
+  await hp.waitForFunction(() => document.querySelectorAll("main li").length === 2);
+  check(await hp.locator("li", { hasText: "Taken down" }).count() === 2 && await hp.getByRole("button", { name: "Publish" }).count() === 0, "a copy of a taken-down invitation is taken down too (no Publish)");
+  const copySlug = (await hp.locator("li").nth(0).locator("p", { hasText: "/s/" }).textContent()).trim().replace("/s/", "");
   await row.getByRole("button", { name: "Restore" }).click();
   await row.getByText("Live").waitFor();
   res = await gp.goto(`${BASE}/s/${slug}`);
@@ -165,6 +173,16 @@ try {
   check(res.status() === 403, "a banned host cannot sign in again");
   await ap.goto(`${BASE}/admin/log`);
   check(await ap.getByText("Banned").first().isVisible(), "the activity log records it");
+
+  // ---- Admin: delete the host; their invitations go with them
+  await ap.goto(`${BASE}/admin/hosts?q=${host}`);
+  await ap.locator("tr", { hasText: host }).getByRole("button", { name: "Delete" }).click();
+  await ap.locator("tr", { hasText: host }).getByRole("button", { name: /^Delete account and/ }).click();
+  await ap.getByText("No hosts match that search.").waitFor();
+  res = await gp.goto(`${BASE}/s/${slug}`);
+  check(res.status() === 404, "after deleting a host, their published invitation is gone");
+  res = await gp.goto(`${BASE}/s/${copySlug}`);
+  check(res.status() === 404, "and so is its copy");
 } catch (error) {
   failures.push(`crashed: ${error.message.split("\n")[0]}`);
   console.error(error);

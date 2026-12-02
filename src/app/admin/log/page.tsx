@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Activity" };
 const ACTIONS: Record<string, string> = {
   take_down: "Took down", restore: "Restored", delete_invite: "Deleted invitation", ban: "Banned", unban: "Unbanned",
   set_role: "Changed role", delete_user: "Deleted host", template_status: "Design status", feature: "Featured",
-  unfeature: "Unfeatured", move: "Moved design", save_template: "Saved design", delete_template: "Deleted design",
+  unfeature: "Unfeatured", edit_invite: "Edited invitation", move: "Moved design", save_template: "Saved design", delete_template: "Deleted design",
 };
 
 export default async function AdminLog() {

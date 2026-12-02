@@ -87,6 +87,8 @@ export async function saveInvite(user: SignedIn, id: string, input: unknown): Pr
   await getDb().update(schema.invites)
     .set({ draft: { ...draft, slug }, config: hostConfig(template, draft), slug, updatedAt: new Date() })
     .where(eq(schema.invites.id, id));
+  // An admin editing someone's invitation is an admin action: it goes in the log.
+  if (row.ownerId !== user.id) await getDb().insert(schema.adminLog).values({ adminId: user.id, action: "edit_invite", target: `invite:${id}`, note: slug });
   return { ok: true, slug };
 }
 
@@ -104,8 +106,9 @@ export async function duplicateInvite(user: SignedIn, id: string): Promise<Resul
   if (!row) return { error: "This invitation was not found." };
   const slug = await freeSlug(row.slug);
   const copy = crypto.randomUUID();
-  // The copy belongs to whoever made it, starts as a draft, and has its own address.
-  await getDb().insert(schema.invites).values({ id: copy, ownerId: user.id, slug, templateKey: row.templateKey, eventType: row.eventType, draft: { ...row.draft, slug }, config: row.config });
+  // The copy belongs to whoever made it, starts as a draft, and has its own address. A copy of
+  // a taken-down invitation is taken down too, so copying cannot bring it back.
+  await getDb().insert(schema.invites).values({ id: copy, ownerId: user.id, slug, templateKey: row.templateKey, eventType: row.eventType, draft: { ...row.draft, slug }, config: row.config, takenDown: row.takenDown });
   await bump("invites_created");
   return { ok: true, id: copy };
 }

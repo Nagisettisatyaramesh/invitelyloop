@@ -88,9 +88,12 @@ export async function setAdmin(userId: string, makeAdmin: boolean): Promise<Resu
 export async function deleteHost(userId: string): Promise<Result> {
   const admin = await onOther(userId);
   if (failed(admin)) return admin;
+  // Their invitations go first, explicitly (not left to the database's cascade), so none can
+  // stay live without a host.
+  const removed = await getDb().delete(schema.invites).where(eq(schema.invites.ownerId, userId)).returning({ id: schema.invites.id });
   const ok = await getAuth().api.removeUser({ body: { userId }, headers: await headers() }).then(() => true, () => false);
   if (!ok) return { error: "That did not work. Reload and try again." };
-  await log(admin, "delete_user", `user:${userId}`);
+  await log(admin, "delete_user", `user:${userId}`, `${removed.length} invitation${removed.length === 1 ? "" : "s"} deleted`);
   revalidatePath("/admin/hosts");
   revalidatePath("/admin/invites");
   return { ok: true };
