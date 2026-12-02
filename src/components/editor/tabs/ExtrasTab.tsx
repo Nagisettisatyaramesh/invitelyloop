@@ -1,4 +1,5 @@
 "use client";
+import { FEATURES } from "@/lib/features";
 import { fromLocalInput, toLocalInput } from "@/lib/format";
 import { uploadFile } from "../upload";
 import { Field } from "../shared";
@@ -7,13 +8,13 @@ import type { EditorCtx } from "../shared";
 export default function ExtrasTab({ config, patch, invite, busy, setBusy, tz, url }: EditorCtx) {
   return (
     <>
-      <label className="flex items-start gap-2 text-sm">
+      {FEATURES.replies && <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" className="mt-1" checked={!!config.extras.wishBook} onChange={(e) => patch((c) => ({ ...c, extras: { ...c.extras, wishBook: e.target.checked } }))} />
         <span>
           Wish book
           <span className="block text-xs" style={{ color: "var(--ink-2)" }}>Guests can leave a short wish on the invitation. You can remove any wish from the RSVPs page.</span>
         </span>
-      </label>
+      </label>}
       <Field label="Keep it a surprise until" hint="Guests see a countdown until this moment, then the invitation opens. Good for a midnight birthday. Leave empty to open straight away.">
         <div className="flex flex-wrap items-center gap-2">
           <input type="datetime-local" value={toLocalInput(config.extras.unlockAt ?? "")} onChange={(e) => patch((c) => ({ ...c, extras: { ...c.extras, unlockAt: e.target.value ? fromLocalInput(e.target.value, tz) : "" } }))} />
@@ -181,7 +182,7 @@ export default function ExtrasTab({ config, patch, invite, busy, setBusy, tz, ur
       </button>
 
       <p className="mt-2 text-sm font-medium">Closing lines</p>
-      <Field label="Tagline" hint="A short line shown after the photos, before RSVP, e.g. 'Together, always.'">
+      <Field label="Tagline" hint="A short line shown after the photos, e.g. 'Together, always.'">
         <input value={config.texts.tagline} onChange={(e) => patch((c) => ({ ...c, texts: { ...c.texts, tagline: e.target.value } }))} placeholder="Optional" />
       </Field>
       <Field label="Signature" hint="Shown near the very end, e.g. 'With love, Anna & Joseph'">

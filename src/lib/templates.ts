@@ -1,3 +1,4 @@
+import { FEATURES } from "./features";
 // Ready-made invitation templates. Each one is a starting design (tradition, language,
 // colours, crest, frame) plus sample content so it can be opened and looked at live.
 import type { EventType, InviteConfig } from "./types";
@@ -879,11 +880,16 @@ export function sampleFromTemplate(t: Template): InviteConfig {
   cfg.story = s.story;
   if (s.credits) cfg.credits = s.credits.map(credit => ({ ...credit }));
   if (t.layout === "website") {
-    // A full wedding website collects replies; its sample questions talk about them.
-    cfg.rsvp = { ...cfg.rsvp, enabled: true };
+    // A full wedding website collects replies when guest replies are offered (FEATURES.replies);
+    // its sample questions talk about them only then.
+    cfg.rsvp = { ...cfg.rsvp, enabled: FEATURES.replies };
     cfg.extras.faq = [
-      { q: "When is the RSVP deadline?", a: "Please reply a month before the wedding so we can plan the seating and the food." },
-      { q: "Can I bring a guest?", a: "Please check your personal invitation link. It lists everyone invited on your reply." },
+      ...(FEATURES.replies ? [
+        { q: "When is the RSVP deadline?", a: "Please reply a month before the wedding so we can plan the seating and the food." },
+        { q: "Can I bring a guest?", a: "Please check your personal invitation link. It lists everyone invited on your reply." },
+      ] : [
+        { q: "Can I bring a guest?", a: "Please check your personal invitation link. It lists everyone who is invited." },
+      ]),
       { q: "Are children welcome?", a: "Yes, they are very welcome at every event, and there will be a play corner at the reception." },
       { q: "What will the weather be like?", a: "Warm in the day and cooler in the evening. Bring a light shawl or jacket for later." },
     ];

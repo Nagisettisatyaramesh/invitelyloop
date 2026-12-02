@@ -1,3 +1,4 @@
+import { FEATURES } from "@/lib/features";
 import { notFound } from "next/navigation";
 import { getInvite, listOf } from "@/lib/backend/server";
 import { normalizeConfig } from "@/lib/invite-config";
@@ -9,6 +10,7 @@ const csvRow = (cells: unknown[]) => cells.map(csvCell).join(",");
 const dataUri = (csv: string) => `data:text/csv;charset=utf-8,${encodeURIComponent(csv)}`;
 
 export default async function RsvpsPage({ params }: { params: Promise<{ id: string }> }) {
+  if (!FEATURES.replies) notFound();
   const { id } = await params;
   const inv = await getInvite(id);
   if (!inv) notFound();

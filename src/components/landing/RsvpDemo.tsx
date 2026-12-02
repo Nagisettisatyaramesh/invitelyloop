@@ -4,9 +4,12 @@ import { useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { guestSteps, LivePhone, type Reply } from "./LivePhone";
+import { FEATURES } from "@/lib/features";
 import styles from "@/app/landing.module.css";
 
 const views = ["Guest view", "Host view"] as const;
+// Without guest replies there is no blessing step and no host view of replies (see FEATURES).
+const journey = FEATURES.replies ? guestSteps : guestSteps.filter(({ key }) => key !== "blessings");
 const rsvpStep = guestSteps.length - 1;
 
 export function RsvpDemo() {
@@ -44,8 +47,8 @@ export function RsvpDemo() {
   return (
     <div>
       <div className={styles.demoHeader}>
-        <h2 id="experience-title">For hosts <em>and</em> guests</h2>
-        <div className={styles.tabs} role="tablist" aria-label="Invitation preview">
+        <h2 id="experience-title">{FEATURES.replies ? <>For hosts <em>and</em> guests</> : <>What your guests <em>see</em></>}</h2>
+        {FEATURES.replies && <div className={styles.tabs} role="tablist" aria-label="Invitation preview">
           {views.map((label, index) => (
             <button key={label} ref={node => { tabs.current[index] = node; }} type="button" role="tab"
               id={`view-tab-${index}`} aria-selected={view === index} aria-controls={`view-panel-${index}`}
@@ -53,14 +56,14 @@ export function RsvpDemo() {
               {label}
             </button>
           ))}
-        </div>
+        </div>}
       </div>
       <div className={styles.demoPanels} data-view={view === 0 ? "guest" : "host"}>
-        <div id="view-panel-0" role="tabpanel" aria-labelledby="view-tab-0" inert={view !== 0} className={styles.demoPanel}>
+        <div id="view-panel-0" role={FEATURES.replies ? "tabpanel" : undefined} aria-labelledby={FEATURES.replies ? "view-tab-0" : undefined} inert={view !== 0} className={styles.demoPanel}>
           <div className={styles.demoCopy}>
-            <h3>From the first message <br className={styles.demoBreak} />to family blessings</h3>
+            <h3>From the first message <br className={styles.demoBreak} />{FEATURES.replies ? "to family blessings" : "to the big day"}</h3>
             <ol className={styles.journeySteps} aria-label="Guest journey">
-              {guestSteps.map(({ key, label }, index) => (
+              {journey.map(({ key, label }, index) => (
                 <li key={key}>
                   <button ref={node => { steps.current[index] = node; }} type="button" onClick={() => setStep(index)}
                     aria-current={step === index ? "step" : undefined} aria-describedby={step === index ? "guest-step-detail" : undefined}>
@@ -70,17 +73,17 @@ export function RsvpDemo() {
                 </li>
               ))}
             </ol>
-            <p id="guest-step-detail" aria-live="polite" className={styles.journeyDescription}>{guestSteps[step].detail}</p>
+            <p id="guest-step-detail" aria-live="polite" className={styles.journeyDescription}>{journey[step].detail}</p>
             <Link href="/templates/telugu-mandapam" className={styles.demoLink}>Open the full invitation <ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
           <div className={styles.journeyStage} ref={replyAnchor} tabIndex={-1} aria-label="Sample guest invitation">
-            <LivePhone step={guestSteps[step].key} reply={reply} onReply={setSampleReply} onNext={() => selectStep(step + 1)} onHost={() => {
+            <LivePhone step={journey[step].key} reply={reply} onReply={setSampleReply} onNext={() => selectStep(Math.min(step + 1, journey.length - 1))} onHost={() => {
               setView(1);
               requestAnimationFrame(() => response.current?.focus({ preventScroll: true }));
             }} />
           </div>
         </div>
-        <div id="view-panel-1" role="tabpanel" aria-labelledby="view-tab-1" inert={view !== 1} className={styles.demoPanel}>
+        {FEATURES.replies && <div id="view-panel-1" role="tabpanel" aria-labelledby="view-tab-1" inert={view !== 1} className={styles.demoPanel}>
           <div className={styles.demoCopy}>
             <h3>Keep every blessing</h3>
             <p className={styles.hostIntro}>Update ceremony timings anytime and read warm wishes from family and friends in one place. Try sending a blessing in Guest view to see it appear live.</p>
@@ -104,7 +107,7 @@ export function RsvpDemo() {
               <Link href="/templates/telugu-mandapam/customize" className={styles.demoLink}>Try the invitation editor <ArrowRight size={16} aria-hidden="true" /></Link>
             </div>
           </div>
-        </div>
+        </div>}
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
 "use client";
+import { FEATURES } from "@/lib/features";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Invite, InviteConfig, ScheduleItem } from "@/lib/types";
@@ -19,7 +20,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "design", label: "Design" },
   { key: "photos", label: "Photos" },
   { key: "music", label: "Music" },
-  { key: "rsvp", label: "RSVP" },
+  ...(FEATURES.replies ? [{ key: "rsvp" as const, label: "RSVP" }] : []),
   { key: "extras", label: "Extras" },
   { key: "wording", label: "Wording" },
 ];

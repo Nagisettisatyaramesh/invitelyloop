@@ -15,6 +15,7 @@ import { SurpriseLock } from "./Reveals";
 import { WishBook } from "./WishBook";
 import { Countdown } from "./Countdown";
 import { RsvpForm } from "./RsvpForm";
+import { FEATURES } from "@/lib/features";
 import { eventArt, eventIcon } from "./eventIcons";
 import { Icon } from "@/components/icons/Icon";
 import { EVENT_TYPES } from "@/lib/types";
@@ -339,7 +340,7 @@ function InvitationContent({ config, slug, guest, preview, onPreviewRsvp }: Prop
       const anchor = hasVenue ? "venue" : c.photos.length ? "photos" : c.extras.hotels.length ? "stay" : "travel";
       list.push({ key: "details", anchor, label: hasVenue ? L.venue : L.moments });
     }
-    list.push({ key: "rsvp", anchor: "rsvp", label: c.rsvp.enabled ? L.rsvp : L.blessingsShort });
+    if (FEATURES.replies) list.push({ key: "rsvp", anchor: "rsvp", label: c.rsvp.enabled ? L.rsvp : L.blessingsShort });
     return list;
   }, [hasStory, hasSchedule, hasDetails, c.storyLabel, hasVenue, c.photos.length, c.extras.hotels.length, schedule.length, L.scheduleMany, L.scheduleOne, L.venue, L.moments, L.rsvp, L.blessingsShort, c.rsvp.enabled]);
 
@@ -475,7 +476,7 @@ function InvitationContent({ config, slug, guest, preview, onPreviewRsvp }: Prop
         {hasSchedule && <a href="#schedule" onClick={jumpTo("schedule", "schedule")} aria-current={currentSection === "schedule" ? "location" : undefined}>{L.scheduleOne}</a>}
         {hasVenue && <a href="#venue" onClick={jumpTo("details", "venue")} aria-current={currentSection === "venue" ? "location" : undefined}>{L.venue}</a>}
       </span>
-      <a href="#rsvp" onClick={jumpTo("rsvp", "rsvp")} aria-current={currentSection === "rsvp" ? "location" : undefined}>{c.rsvp.enabled ? L.rsvp : L.blessingsShort}</a>
+      {FEATURES.replies && <a href="#rsvp" onClick={jumpTo("rsvp", "rsvp")} aria-current={currentSection === "rsvp" ? "location" : undefined}>{c.rsvp.enabled ? L.rsvp : L.blessingsShort}</a>}
     </>
   );
 
@@ -566,7 +567,7 @@ function InvitationContent({ config, slug, guest, preview, onPreviewRsvp }: Prop
             ...(c.extras.faq.length ? [{ id: "faq", label: L.faq }] : []),
             ...(c.extras.party.length ? [{ id: "party", label: L.party }] : []),
             ...(c.photos.length ? [{ id: "photos", label: "Moments" }] : []),
-            { id: "rsvp", label: "Blessings" },
+            ...(FEATURES.replies ? [{ id: "rsvp", label: "Blessings" }] : []),
           ]}
         />
       )}
@@ -597,9 +598,11 @@ function InvitationContent({ config, slug, guest, preview, onPreviewRsvp }: Prop
                 {dateLong && <p className="display text-[clamp(1.3rem,3vw,1.9rem)]">{dateLong}</p>}
                 {(c.venue.name || c.event.city) && <p style={{ opacity: 0.9 }}><Joined parts={[c.venue.name, c.event.city]} /></p>}
               </div>
-              <a href="#rsvp" className="btn mt-9" style={{ background: "#fff", color: "#1b1a17", borderColor: "#fff" }}>
-                {L.rsvp}
-              </a>
+              {FEATURES.replies && (
+                <a href="#rsvp" className="btn mt-9" style={{ background: "#fff", color: "#1b1a17", borderColor: "#fff" }}>
+                  {L.rsvp}
+                </a>
+              )}
             </div>
           </section>
         ) : (
@@ -1167,7 +1170,7 @@ function InvitationContent({ config, slug, guest, preview, onPreviewRsvp }: Prop
         )}
 
         {/* Replies when the host asks for them; otherwise blessings for the family. */}
-        {isVisible("rsvp") && (
+        {FEATURES.replies && isVisible("rsvp") && (
         <div className="chapter-enter">
         <Section id="rsvp" className="pb-28">
           <div className={illustrated ? mandapam.rsvpCard : "grid gap-10 md:grid-cols-12"}>
@@ -1227,7 +1230,7 @@ function InvitationContent({ config, slug, guest, preview, onPreviewRsvp }: Prop
         )}
 
         {/* Wish book */}
-        {c.extras.wishBook && c.rsvp.enabled && (
+        {FEATURES.replies && c.extras.wishBook && c.rsvp.enabled && (
           <Section id="wishes" className="pb-24">
             <WishBook slug={slug} preview={!!preview} guestName={guest?.name ?? ""} labels={L} />
           </Section>

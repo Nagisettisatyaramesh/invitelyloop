@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Image as ImageIcon, ListChecks, MailQuestion, Megaphone, Radio, Users, Wallet } from "lucide-react";
 import type { Expense, Guest, Invite, Rsvp, EventType, Task } from "@/lib/types";
+import { FEATURES } from "@/lib/features";
 import { displayTitle } from "@/lib/themes";
 import { normalizeConfig } from "@/lib/invite-config";
 import { inviteUrl, longDate } from "@/lib/format";
@@ -40,7 +41,7 @@ export function HomeHero({ invite, guests, rsvps, tasks, expenses }: { invite: I
   if (guests.length === 0) needs.push({ icon: Users, text: "No guests added yet", note: "Add a few names, or bring in a list from your phone", href: `/dashboard/${invite.id}/guests` });
   else {
     if (unsent > 0) needs.push({ icon: Users, text: `${unsent} invitation${unsent === 1 ? "" : "s"} not sent yet`, note: "Send the personal link on WhatsApp, one tap each", href: `/dashboard/${invite.id}/guests` });
-    if (unreplied > 0) needs.push({ icon: MailQuestion, text: `${unreplied} guest${unreplied === 1 ? "" : "s"} have not replied`, note: "A reminder helps closer to the day", href: `/dashboard/${invite.id}/guests` });
+    if (FEATURES.replies && unreplied > 0) needs.push({ icon: MailQuestion, text: `${unreplied} guest${unreplied === 1 ? "" : "s"} have not replied`, note: "A reminder helps closer to the day", href: `/dashboard/${invite.id}/guests` });
   }
   if (!c.heroPhoto && c.photos.length === 0) needs.push({ icon: ImageIcon, text: "Add a photo or two", note: "It is the first thing WhatsApp shows", href: `/dashboard/${invite.id}/edit` });
   if (tasksOverdue > 0) needs.push({ icon: ListChecks, text: `${tasksOverdue} task${tasksOverdue === 1 ? "" : "s"} overdue`, note: "Clear these first, then the rest of the week", href: `/dashboard/${invite.id}/checklist` });
@@ -90,7 +91,7 @@ export function HomeHero({ invite, guests, rsvps, tasks, expenses }: { invite: I
           )}
         </div>
         <div className="flex items-center gap-4 p-4">
-          {guests.length > 0 && (
+          {FEATURES.replies && guests.length > 0 && (
             <div className="relative shrink-0" style={{ width: 56, height: 56 }} aria-hidden="true">
               <svg width="56" height="56" viewBox="0 0 56 56">
                 <circle cx="28" cy="28" r={r} fill="none" stroke="var(--paper-2)" strokeWidth="6" />
@@ -112,7 +113,7 @@ export function HomeHero({ invite, guests, rsvps, tasks, expenses }: { invite: I
           <div className="min-w-0 flex-1">
             <p className="truncate text-[15px] font-medium">{invite.slug}</p>
             <p className="text-[13px]" style={{ color: "var(--ink-2)" }}>
-              {guests.length > 0 ? `${repliedCount} of ${guests.length} replied` : "No guests yet"}
+              {guests.length > 0 ? (FEATURES.replies ? `${repliedCount} of ${guests.length} replied` : `${guests.length} guest${guests.length === 1 ? "" : "s"}`) : "No guests yet"}
             </p>
           </div>
           <span
@@ -126,7 +127,9 @@ export function HomeHero({ invite, guests, rsvps, tasks, expenses }: { invite: I
 
       <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
-          { label: "Guests replied", value: guests.length ? `${pct}%` : "-", href: `/dashboard/${invite.id}/guests` },
+          FEATURES.replies
+            ? { label: "Guests replied", value: guests.length ? `${pct}%` : "-", href: `/dashboard/${invite.id}/guests` }
+            : { label: "Guests", value: guests.length ? String(guests.length) : "-", href: `/dashboard/${invite.id}/guests` },
           { label: "Tasks done", value: tasks.length ? `${tasksDone}/${tasks.length}` : "-", href: `/dashboard/${invite.id}/checklist` },
           { label: "Spent", value: quotedSum || spent ? money(spent) : "-", href: `/dashboard/${invite.id}/budget` },
           { label: "Budget left", value: quotedSum ? money(Math.max(0, quotedSum - spent)) : "-", href: `/dashboard/${invite.id}/budget` },

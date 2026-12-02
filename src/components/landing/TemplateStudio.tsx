@@ -7,6 +7,7 @@ import { ArrowLeft, RotateCcw, Palette, SlidersHorizontal, Share2, Database, Dow
 import { displayTitle, FONT_PAIRS, PRESETS } from "@/lib/themes";
 import { applyTemplateDraft, draftKey, googleMapsLink } from "@/lib/template-draft";
 import { OPENINGS, type InviteConfig, type PreviewRsvp } from "@/lib/types";
+import { FEATURES } from "@/lib/features";
 import { slugify } from "@/lib/format";
 import { ILLUSTRATED_REVEALS } from "@/lib/mandapam-artwork";
 import type { Template } from "@/lib/templates";
@@ -206,7 +207,7 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
             <button type="button" aria-pressed={tab === "design"} onClick={() => setTab("design")}><Palette size={16} /> Design & Reveal</button>
             <button type="button" aria-pressed={tab === "details"} onClick={() => setTab("details")}><SlidersHorizontal size={16} /> Details & Tiers</button>
             <button type="button" aria-pressed={tab === "share"} onClick={() => setTab("share")}><Share2 size={16} /> WhatsApp Share</button>
-            <button type="button" aria-pressed={tab === "rsvps"} onClick={() => setTab("rsvps")}><Database size={16} /> RSVPs & JSON</button>
+            <button type="button" aria-pressed={tab === "rsvps"} onClick={() => setTab("rsvps")}><Database size={16} /> {FEATURES.replies ? "RSVPs & JSON" : "JSON"}</button>
           </nav>
           {notice && <p className={styles.notice} role="status">{notice}</p>}
           {tab === "start" ? <StudioQuickStart sample={sample} draft={draft} update={update} onDetails={() => setTab("details")} />
@@ -252,6 +253,7 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
                   {ceremonyOptions.map(option => <button type="button" key={option.key} aria-pressed={ceremony === option.key} onClick={() => setCeremony(option.key)}>{option.label}</button>)}
                 </div>
               </fieldset>
+              {FEATURES.replies && <>
               <label className="field">
                 How guests RSVP
                 <select value={config.rsvp.mode} onChange={event => update("rsvpMode", event.target.value)}>
@@ -270,6 +272,7 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
               {template.type === "corporate" && config.rsvp.mode !== "whatsapp" && <label className={styles.checkbox}>
                 <input type="checkbox" checked={config.rsvp.tickets} onChange={event => update("tickets", event.target.checked ? "yes" : "no")} /> QR pass for confirmed guests
               </label>}
+              </>}
               <label className="field">
                 Open invitation at
                 <input type="datetime-local" value={draft.unlockAt ?? ""} onChange={event => update("unlockAt", event.target.value)} />
@@ -323,10 +326,12 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
             </div>
           ) : tab === "rsvps" ? (
             <div className={styles.controls}>
+              {FEATURES.replies && <>
               <div className={styles.actions}><strong>Test RSVPs ({replies.length})</strong><span>Total guests {replies.reduce((total, reply) => total + reply.partySize, 0)}</span></div>
               {replies.length ? <ul className={styles.replies}>{replies.map((reply, index) => (
                 <li key={index}><strong>{reply.name}</strong><span>{reply.attending ? `${reply.partySize} attending · ${reply.ceremonies.join(", ")}` : "Declined"}</span></li>
               ))}</ul> : <p className={styles.empty}>Send a sample RSVP in the phone preview to see it here.</p>}
+              </>}
               <div className={styles.actions}><strong>Invitation configuration</strong><button type="button" className={shared.secondary} onClick={downloadConfig}><Download size={15} /> Download JSON</button></div>
               <pre className={styles.json} tabIndex={0}>{json}</pre>
             </div>
@@ -391,6 +396,7 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
                   <input type="checkbox" checked={!!config.theme.foil} onChange={event => update("foil", event.target.checked ? "yes" : "no")} />
                   Gold foil shimmer on names
                 </label>
+                {FEATURES.replies && <>
                 <label className={styles.checkbox}>
                   <input type="checkbox" checked={!!config.extras.wishBook} onChange={event => update("wishBook", event.target.checked ? "yes" : "no")} />
                   Guest wish book
@@ -401,6 +407,7 @@ export function TemplateStudio({ template, sample, signedIn }: { template: Templ
                     Corporate QR pass
                   </label>
                 )}
+                </>}
               </div>
             </div>
           )}

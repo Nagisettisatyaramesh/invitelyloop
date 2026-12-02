@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Heart, Link2, Mail, MapPin, Music2, Send } from "lucide-react";
+import { ArrowRight, CalendarDays, Link2, Mail, MapPin, Music2, Send } from "lucide-react";
 import { MANDAPAM_ARTWORK } from "@/lib/mandapam-artwork";
 import { Faq } from "@/components/landing/Faq";
 import { InvitationCollection } from "@/components/landing/InvitationCollection";
@@ -14,7 +14,7 @@ import { FAQ } from "@/components/landing/data";
 import styles from "./landing.module.css";
 
 const title = "Invitely - Beautiful Digital Invitations for Every Celebration";
-const description = "Create beautiful online invitations for weddings, birthdays and special celebrations. Share one simple link on WhatsApp with timings, directions, music, and family blessings.";
+const description = "Create beautiful online invitations for weddings, birthdays and special celebrations. Share one simple link on WhatsApp with timings, directions and music.";
 const createHref = "/templates";
 
 const socialImage = { url: "/og-invitely.png", width: 1200, height: 630, alt: "Invitely digital invitations with a West Godavari courtyard illustration" };
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
 const steps = [
   { object: "fan", title: "Choose a design", text: "Find a style that suits your occasion, from a quiet wedding to a lively birthday." },
   { object: "card", title: "Make it yours", text: "Add names, the date, the venue, and any details your guests will need." },
-  { object: "envelope", title: "Share on WhatsApp", text: "Send one link to your family group so everyone has timings, maps, and a place to leave blessings." },
+  { object: "envelope", title: "Share on WhatsApp", text: "Send one link to your family group so everyone has the timings, directions and music in one place." },
 ] as const;
 
 function StepObject({ kind }: { kind: (typeof steps)[number]["object"] }) {
@@ -74,7 +74,7 @@ export default function Landing() {
           <section className={`${styles.shell} ${styles.hero}`} aria-labelledby="hero-title">
             <div className={styles.heroCopy}>
               <h1 id="hero-title">An invitation worth <em>opening.</em></h1>
-              <p className={styles.intro}>Send a wedding, birthday or celebration invitation with everything guests need in one link: music, ceremony timings, directions and family blessings.</p>
+              <p className={styles.intro}>Send a wedding, birthday or celebration invitation with everything guests need in one link: music, ceremony timings and directions.</p>
               <div className={styles.actions}>
                 <Link href={createHref} className={styles.primary}>Browse templates</Link>
                 <Link href="/templates/west-godavari-courtyard-pelli" className={styles.secondary}>Open a sample</Link>
@@ -124,7 +124,7 @@ export default function Landing() {
           <section className={`${styles.shell} ${styles.section} ${styles.features}`} id="features" aria-labelledby="features-title">
             <header className={styles.featureHeading} data-reveal>
               <h2 id="features-title">All the details, <em>one link</em></h2>
-              <p>Share the invitation in your family chat. Guests can open it for the schedule, directions, music, and blessings.</p>
+              <p>Share the invitation in your family chat. Guests can open it for the schedule, directions and music.</p>
             </header>
             <div className={styles.featureGrid}>
               <article className={styles.featureCard}>
@@ -215,20 +215,17 @@ export default function Landing() {
               </article>
               <article className={styles.featureCard}>
                 <div className={styles.featureCopy}>
-                  <h3><Heart size={20} strokeWidth={1.65} aria-hidden="true" /> Keep their wishes</h3>
-                  <p>Open with an illustrated reveal and music, then invite guests to leave a message in the wish book.</p>
+                  {/* With guest replies off (FEATURES.replies), this card is about the music alone. */}
+                  <h3><Music2 size={20} strokeWidth={1.65} aria-hidden="true" /> Open with music</h3>
+                  <p>Choose a song that begins the moment guests open the invitation, with an illustrated reveal.</p>
                 </div>
                 <div className={styles.wishesScene}>
                   <div className={styles.sampleStack}>
                     <div className={styles.wishesSample}>
                       <p><Music2 size={16} aria-hidden="true" /> Music on opening <span className={styles.musicBars} aria-hidden="true"><i /><i /><i /></span></p>
                       <figure>
-                        <blockquote>“Wishing you both a lifetime of laughter.”</blockquote>
-                        <figcaption>Anita &amp; family</figcaption>
-                      </figure>
-                      <figure className={styles.secondWish} aria-hidden="true">
-                        <blockquote>“Saving a dance for the sangeet!”</blockquote>
-                        <figcaption>Priya</figcaption>
+                        <blockquote>“The song begins the moment the seal breaks.”</blockquote>
+                        <figcaption>Your own song, or a built-in score</figcaption>
                       </figure>
                     </div>
                   </div>
@@ -241,7 +238,7 @@ export default function Landing() {
             <div className={`${styles.shell} ${styles.accessPanel}`} data-reveal>
               <div>
                 <h2 id="pricing-title">Create and share for <em>free.</em></h2>
-                <p>Choose an illustrated design, customize your invitation, and collect replies without a per-guest fee.</p>
+                <p>Choose an illustrated design, customize your invitation, and share it with every guest without a per-guest fee.</p>
               </div>
               <Link href={createHref} className={styles.primary}>Browse free templates <ArrowRight size={16} aria-hidden="true" /></Link>
             </div>

@@ -1,3 +1,4 @@
+import { FEATURES } from "@/lib/features";
 import Link from "next/link";
 import { api, listOf } from "@/lib/backend/server";
 import { EVENT_TYPES, type EventType, type Expense, type Guest, type Invite, type Rsvp, type Task } from "@/lib/types";
@@ -98,9 +99,11 @@ export default async function DashboardHome() {
                   <Link href={`/dashboard/${inv.id}/guests`} className="btn-secondary">
                     Guests
                   </Link>
-                  <Link href={`/dashboard/${inv.id}/rsvps`} className="btn-secondary">
-                    RSVPs
-                  </Link>
+                  {FEATURES.replies && (
+                    <Link href={`/dashboard/${inv.id}/rsvps`} className="btn-secondary">
+                      RSVPs
+                    </Link>
+                  )}
                 </div>
               </li>
             );

@@ -1,0 +1,7 @@
+// Product features that are built but not offered yet. Their code stays in place; turning a
+// switch on brings back every screen and link that belongs to it.
+export const FEATURES = {
+  // Guest replies: RSVP (attending or not, headcount) and the blessings wish book, on the
+  // invitation, the landing page, the studio and the host dashboard.
+  replies: false,
+} as const;

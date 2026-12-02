@@ -1,4 +1,5 @@
 "use client";
+import { FEATURES } from "@/lib/features";
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import type { Guest, Rsvp } from "@/lib/types";
@@ -112,9 +113,11 @@ export function GuestsClient({ inviteId, slug, published, title, headline, guest
         </div>
 
         <div className="mt-3 flex flex-wrap gap-x-5 text-sm" style={{ color: "var(--ink-3)" }}>
-          <Link href={`/dashboard/${inviteId}/rsvps`} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
-            Replies
-          </Link>
+          {FEATURES.replies && (
+            <Link href={`/dashboard/${inviteId}/rsvps`} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
+              Replies
+            </Link>
+          )}
           <Link href={`/dashboard/${inviteId}/accommodation`} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">
             Accommodation
           </Link>
