@@ -44,6 +44,7 @@
 .headerInner > .headerCta:hover { background: #4c3e34; }
 .brand { display: inline-flex; align-items: center; min-height: 44px; font: 680 1.79rem/1 var(--display); letter-spacing: -.06em; white-space: nowrap; }
 .brand span { color: var(--clay-dark); }
+.brandMark { flex: none; width: 32px; height: 32px; margin-inline-end: 6px; }
 .nav { display: flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid #e2d7cc; border-radius: 99px; background: #f1ebe3; color: var(--ink-2); font-size: .86rem; font-weight: 550; }
 .nav a { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding-inline: clamp(11px, 1.25vw, 19px); border: 1px solid transparent; border-radius: 99px; white-space: nowrap; }
 .nav a:hover { color: var(--clay-dark); background: #fbf8f3; }
@@ -868,3 +869,10 @@
 }
 @keyframes music-bar { 0%, 100% { height: 4px; } 50% { height: 12px; } }
 .personalSample .personalNames span { font: inherit; color: inherit; }
+
+@media (max-width: 380px) {
+  .headerInner { width: calc(100% - 24px); gap: 6px; }
+  .headerInner > .brand { font-size: 1.42rem; }
+  .headerInner > .headerCta { font-size: .78rem; padding-inline: 8px; }
+  .brandMark { width: 26px; height: 26px; margin-inline-end: 4px; }
+}

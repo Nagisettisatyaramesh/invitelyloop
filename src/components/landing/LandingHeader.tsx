@@ -46,7 +46,10 @@ export function LandingHeader({ createHref, activePage }: { createHref: string; 
       }
     }}>
       <div className={`${styles.shell} ${styles.headerInner}`}>
-        <Link href="/" className={styles.brand}>invitely<span>.</span></Link>
+        <Link href="/" className={styles.brand}>
+          <img className={styles.brandMark} src="/brand/stationery-mark.svg" width={32} height={32} alt="" />
+          invitely<span>.</span>
+        </Link>
         <nav ref={navigation} id="landing-navigation" className={styles.nav} data-open={open} aria-label="Main navigation">
           {links.map(([label, anchor]) => {
             const current = activePage === "templates" && anchor === "#templates";
