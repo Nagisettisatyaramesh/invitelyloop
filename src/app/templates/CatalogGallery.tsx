@@ -3,13 +3,15 @@
 import { useState, type FormEvent, type MouseEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowUpRight, Search, SlidersHorizontal } from "lucide-react";
+import { Search, SlidersHorizontal } from "lucide-react";
 import { CustomizeLink, customizeItem } from "@/components/landing/CustomizeLink";
 import shared from "../landing.module.css";
 import { catalogFilters, catalogQuery, matchingTemplates, OCCASIONS, CATALOG_STYLES, CATALOG_OPENINGS } from "./catalog";
 import styles from "./templates.module.css";
 import { QuickPreview } from "@/components/landing/QuickPreview";
-import type { Template } from "@/lib/templates";
+import { TEMPLATES, type Template } from "@/lib/templates";
+
+const BUILT_IN = new Map(TEMPLATES.map(template => [template.key, template]));
 
 function pushFilter(href: string) {
   if (href !== window.location.pathname + window.location.search) {
@@ -24,14 +26,16 @@ function followFilter(event: MouseEvent<HTMLAnchorElement>) {
 }
 
 // `artwork`: every design in the gallery, in order (from the server, with the admin's switches).
-export function CatalogGallery({ artwork }: { artwork: { template: Template; thumbnail: ReactNode }[] }) {
-  const allTemplates = artwork.map(({ template }) => template);
+// A built-in design comes as its key alone (its data is already in this code); only designs
+// made in the admin travel with their data. That keeps each gallery page much lighter.
+export function CatalogGallery({ artwork }: { artwork: { design: string | Template; thumbnail: ReactNode }[] }) {
+  const allTemplates = artwork.map(({ design }) => typeof design === "string" ? BUILT_IN.get(design)! : design);
   const [preview, setPreview] = useState<Template | null>(null);
   const searchParams = useSearchParams();
   const filters = catalogFilters(Object.fromEntries(searchParams));
   const query = catalogQuery(filters);
   const visible = new Set(matchingTemplates(filters, allTemplates).map(template => template.key));
-  const thumbnails = new Map(artwork.map(({ template, thumbnail }) => [template.key, thumbnail]));
+  const thumbnails = new Map(artwork.map(({ thumbnail }, i) => [allTemplates[i].key, thumbnail]));
 
   function applyFilters(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -100,7 +104,7 @@ export function CatalogGallery({ artwork }: { artwork: { template: Template; thu
                     <h2>{template.name}</h2>
                     <p>{template.caption.replace(/ · (?:English|Illustrated envelope)$/, "")}</p>
                   </div>
-                  <span className={styles.cardArrow} aria-hidden="true"><ArrowUpRight size={19} strokeWidth={1.7} /></span>
+                  <span className={styles.cardArrow} aria-hidden="true"><span className={styles.arrowIcon} /></span>
                 </div>
               </Link>
               <CustomizeLink templateKey={template.key} name={template.name} />

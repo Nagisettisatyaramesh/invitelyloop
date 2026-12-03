@@ -53,6 +53,8 @@
 .cardBody p { color: var(--ink-2); margin-top: 4px; font-size: .84rem; line-height: 1.25; }
 .cardArrow { display: grid; place-items: center; width: 32px; aspect-ratio: 1; flex: none; border-radius: 50%; color: var(--clay-dark); background: #f7ede4; transition: transform .2s; }
 .card:hover .cardArrow, .card:focus-visible .cardArrow { transform: rotate(12deg); }
+/* The arrow (public/ui/arrow-up-right.svg, from lucide) as a mask in the text colour. */
+.arrowIcon { width: 19px; height: 19px; background: currentColor; mask: url(/ui/arrow-up-right.svg) center / contain no-repeat; }
 
 .empty, .closing { border: 1px solid var(--line); border-radius: 13px; background: var(--paper); padding: 24px; }
 .empty { text-align: center; padding-block: 45px; }
@@ -93,7 +95,7 @@
   .catalog .cardBody h2 { font-size: .91rem; }
   .cardBody p { font-size: .75rem; }
   .cardArrow { width: 24px; }
-  .cardArrow svg { width: 15px; }
+  .cardArrow .arrowIcon { width: 15px; height: 15px; }
   .toolbarInner { grid-template-columns: 1fr auto; gap: 5px; }
   .previewTitle { display: none; }
   .toolbarActions { gap: 2px; }

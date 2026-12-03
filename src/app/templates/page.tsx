@@ -7,6 +7,9 @@ import { publicTemplates } from "@/server/catalog";
 import { CatalogGallery } from "./CatalogGallery";
 import { connection } from "next/server";
 import styles from "./templates.module.css";
+import { TEMPLATES } from "@/lib/templates";
+
+const BUILT_IN_KEYS = new Set(TEMPLATES.map(template => template.key));
 
 // Rendered per request, so the admin's hide, feature and order switches show at once.
 export const dynamic = "force-dynamic";
@@ -29,7 +32,7 @@ export default async function Templates() {
         </div>
 
         <CatalogGallery artwork={(await publicTemplates()).map(template => ({
-          template,
+          design: BUILT_IN_KEYS.has(template.key) ? template.key : template,
           thumbnail: <TemplateThumb t={template} />,
         }))} />
 

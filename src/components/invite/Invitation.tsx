@@ -21,7 +21,7 @@ import { FEATURES } from "@/lib/features";
 import { eventArt, eventIcon } from "./eventIcons";
 import { Icon } from "@/components/icons/Icon";
 import { EVENT_TYPES } from "@/lib/types";
-import { Corner, Divider, FrameFlourish, Mandap, Motif, Vines, WildflowerSide } from "./Ornaments";
+import { Corner, Divider, FrameFlourish, Mandap, Motif, VINES, VINES_MIRRORED, WildflowerSide } from "./Ornaments";
 import { Scene } from "./Scene";
 import { SiteNav } from "./SiteNav";
 import { PHOTOS } from "@/lib/photos";
@@ -608,12 +608,8 @@ function InvitationContent({ config, slug, guest, preview, onPreviewRsvp }: Prop
       {wash && <Watercolor kind={wash} />}
       {garden && (
         <>
-          <div className="pointer-events-none absolute left-0 top-0 z-20 w-[22vw] max-w-[190px]" aria-hidden="true" style={{ color: "var(--inv-accent)" }}>
-            <Vines />
-          </div>
-          <div className="pointer-events-none absolute right-0 top-0 z-20 w-[22vw] max-w-[190px]" aria-hidden="true" style={{ color: "var(--inv-accent)" }}>
-            <Vines mirror />
-          </div>
+          <div className="pointer-events-none absolute left-0 top-0 z-20 w-[22vw] max-w-[190px]" aria-hidden="true" style={{ color: "var(--inv-accent)" }} dangerouslySetInnerHTML={VINES} />
+          <div className="pointer-events-none absolute right-0 top-0 z-20 w-[22vw] max-w-[190px]" aria-hidden="true" style={{ color: "var(--inv-accent)" }} dangerouslySetInnerHTML={VINES_MIRRORED} />
         </>
       )}
       {c.theme.fireflies && <Fireflies color={c.theme.colors.accent} inside={c.theme.frame} />}

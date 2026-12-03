@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Pencil } from "lucide-react";
 import styles from "./customize-link.module.css";
 
 // A card that carries a CustomizeLink: the link is placed against it.
@@ -11,7 +10,7 @@ export function CustomizeLink({ templateKey, name }: { templateKey: string; name
   return (
     <Link prefetch={false} href={`/templates/${templateKey}/customize`} className={styles.onArt}
       aria-label={`Customize ${name}`} title="Customize this design">
-      <Pencil size={15} strokeWidth={1.9} aria-hidden="true" />
+      <span className={styles.pencil} aria-hidden="true" />
     </Link>
   );
 }

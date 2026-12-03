@@ -164,7 +164,9 @@ export function Arch({ size = 120 }: { size?: number }) {
 }
 
 // Flowers and leaves hanging from the top of the page. Blossoms take the accent colour.
-export function Vines({ mirror = false }: { mirror?: boolean }) {
+// Built once as markup (a few hundred shapes): set with dangerouslySetInnerHTML, React does not
+// rebuild every leaf on each render, and the page carries the drawing once per side.
+function vines(mirror: boolean) {
   const strands = [
     { x: 16, len: 190, f: 2 },
     { x: 50, len: 290, f: 3 },
@@ -173,31 +175,26 @@ export function Vines({ mirror = false }: { mirror?: boolean }) {
     { x: 168, len: 120, f: 1 },
   ];
   const leaf = "M0 0 C 4 -6, 11 -6, 15 0 C 11 6, 4 6, 0 0 Z";
-  return (
-    <svg viewBox="0 0 190 310" width="100%" style={{ transform: mirror ? "scaleX(-1)" : undefined, display: "block" }} fill="none" strokeLinecap="round" aria-hidden="true">
-      {strands.map((st, i) => (
-        <g key={i}>
-          <path d={`M${st.x} 0 C ${st.x + 7} ${st.len * 0.3}, ${st.x - 7} ${st.len * 0.65}, ${st.x} ${st.len}`} stroke="var(--inv-ink-dim)" strokeWidth="1.1" opacity=".7" />
-          {Array.from({ length: Math.floor(st.len / 22) }, (_, k) => {
-            const y = 14 + k * 22;
-            const side = k % 2 ? 1 : -1;
-            return <path key={k} d={leaf} transform={`translate(${st.x} ${y}) scale(${side} 1) rotate(${28 + (k % 3) * 8})`} fill="var(--inv-ink-dim)" opacity={0.55 + (k % 3) * 0.1} />;
-          })}
-          {Array.from({ length: st.f }, (_, k) => {
-            const y = st.len - k * (st.len / (st.f + 0.6)) - 4;
-            return (
-              <g key={k} transform={`translate(${st.x} ${y})`}>
-                {Array.from({ length: 5 }, (_, q) => (
-                  <ellipse key={q} cx="0" cy="-5" rx="3.6" ry="5.4" transform={`rotate(${q * 72})`} fill="currentColor" opacity={0.75 + (q % 2) * 0.15} />
-                ))}
-                <circle r="2" fill="var(--inv-bg)" opacity=".85" />
-              </g>
-            );
-          })}
-        </g>
-      ))}
-    </svg>
-  );
+  const groups = strands.map((st) => {
+    const stem = `<path d="M${st.x} 0 C ${st.x + 7} ${st.len * 0.3}, ${st.x - 7} ${st.len * 0.65}, ${st.x} ${st.len}" stroke="var(--inv-ink-dim)" stroke-width="1.1" opacity=".7"></path>`;
+    const leaves = Array.from({ length: Math.floor(st.len / 22) }, (_, k) => {
+      const y = 14 + k * 22;
+      const side = k % 2 ? 1 : -1;
+      return `<path d="${leaf}" transform="translate(${st.x} ${y}) scale(${side} 1) rotate(${28 + (k % 3) * 8})" fill="var(--inv-ink-dim)" opacity="${0.55 + (k % 3) * 0.1}"></path>`;
+    }).join("");
+    const blossoms = Array.from({ length: st.f }, (_, k) => {
+      const y = st.len - k * (st.len / (st.f + 0.6)) - 4;
+      const petals = Array.from({ length: 5 }, (_, q) => `<ellipse cx="0" cy="-5" rx="3.6" ry="5.4" transform="rotate(${q * 72})" fill="currentColor" opacity="${0.75 + (q % 2) * 0.15}"></ellipse>`).join("");
+      return `<g transform="translate(${st.x} ${y})">${petals}<circle r="2" fill="var(--inv-bg)" opacity=".85"></circle></g>`;
+    }).join("");
+    return `<g>${stem}${leaves}${blossoms}</g>`;
+  }).join("");
+  return `<svg viewBox="0 0 190 310" width="100%" style="${mirror ? "transform:scaleX(-1);" : ""}display:block" fill="none" stroke-linecap="round" aria-hidden="true">${groups}</svg>`;
+}
+export const VINES = { __html: vines(false) };
+export const VINES_MIRRORED = { __html: vines(true) };
+export function Vines({ mirror = false }: { mirror?: boolean }) {
+  return <div dangerouslySetInnerHTML={mirror ? VINES_MIRRORED : VINES} />;
 }
 
 // A mandap: three pavilions with swagged drapes and flower garlands, drawn to sit at the foot of the hero.

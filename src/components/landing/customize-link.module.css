@@ -24,3 +24,7 @@
 
 /* The card that carries the pencil. */
 .item { position: relative; }
+
+/* The pencil (public/ui/pencil.svg, from lucide) as a mask in the text colour: one small file
+   instead of an inline drawing repeated on every card. */
+.pencil { width: 15px; height: 15px; background: currentColor; mask: url(/ui/pencil.svg) center / contain no-repeat; }
