@@ -1,8 +1,7 @@
 "use client";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } from "react";
-import { preload } from "react-dom";
 import type { InviteConfig, PreviewRsvp, ScheduleItem } from "@/lib/types";
-import { artworkAt, artworkSrc, ILLUSTRATED_REVEALS, SCENE_LAYOUTS } from "@/lib/mandapam-artwork";
+import { artworkSrc, SCENE_LAYOUTS } from "@/lib/mandapam-artwork";
 import { ceremonyOf, PAINTED_SCENES } from "@/lib/painted-scenes";
 import { PaintedScene } from "./PaintedScene";
 import { BirthdaySurprise } from "./BirthdaySurprise";
@@ -192,6 +191,20 @@ const TILE_WORDS: Record<string, { kids: string; welcome: string; adults: string
   fr: { kids: "Enfants", welcome: "Enfants bienvenus", adults: "Adultes uniquement", dry: "Sans alcool", contact: "Contact", officiant: "Officiant" },
 };
 
+// Google's map embed is about half a megabyte of scripts, so it loads only when a guest asks for it.
+function MapEmbed({ title, query, label, className }: { title: string; query: string; label: string; className: string }) {
+  const [shown, setShown] = useState(false);
+  if (!shown) {
+    return (
+      <button type="button" onClick={() => setShown(true)} className={`${className} map-placeholder`}>
+        <MapPin size={22} strokeWidth={1.6} aria-hidden="true" />
+        <span className="label">{label}</span>
+      </button>
+    );
+  }
+  return <iframe title={title} src={`https://www.google.com/maps?q=${encodeURIComponent(query)}&output=embed`} referrerPolicy="no-referrer-when-downgrade" className={className} />;
+}
+
 function Tile({ icon: Icon, label, children, illustrated }: { icon: React.ComponentType<{ size?: number; strokeWidth?: number; className?: string }>; label: string; children: React.ReactNode; illustrated?: boolean }) {
   return (
     <div className={`flex items-start gap-3 ${illustrated ? mandapam.eventTile : ""}`}>
@@ -321,12 +334,7 @@ function InvitationContent({ config, slug, guest, preview, onPreviewRsvp }: Prop
   const website = c.theme.layout === "website";
   const hasGate = !website && c.theme.opening !== "none";
   const illustrated = !website && c.theme.opening === "mandapam";
-  // The painting is the first thing a guest sees (as a CSS background the browser would find it
-  // only after the styles): fetch it ahead of everything else, its 720 px copy first.
-  if (illustrated && !painted) {
-    const cover = (!c.theme.openingArtUrl && ILLUSTRATED_REVEALS[c.theme.openingArt]?.before) || artworkSrc(c.theme);
-    preload(artworkAt(cover, 720), { as: "image", fetchPriority: "high" });
-  }
+  // The opening's paintings are announced by the server page: src/lib/first-screen.tsx.
   const focusedReveal = !website && c.theme.opening !== "envelope" && c.theme.opening !== "none";
 
   useEffect(() => {
@@ -586,7 +594,6 @@ function InvitationContent({ config, slug, guest, preview, onPreviewRsvp }: Prop
   return (
     <div ref={root} data-font-pair={c.theme.fonts} data-scale={scale} data-skin={classic ? "classic" : undefined} data-scene={sceneSkin ? "" : undefined} data-scene-layout={sceneLayout ? "" : undefined} data-painted={painted ? "" : undefined} data-sequence={sequence === "off" ? undefined : sequence} className={`inv relative ${illustrated ? mandapam.invitation : ""} ${illustrated ? mandapam.previewNavigation : ""}`} style={{ ...vars, ...sceneVars, ...(bgCss && !classic ? { background: `${bgCss}, ${c.theme.colors.bg}` } : {}) } as React.CSSProperties} dir={lang.dir} lang={c.event.language === "other" ? undefined : c.event.language}>
       {fontHref && <link rel="stylesheet" href={fontHref} />}
-      {classic && <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Great+Vibes&family=Playfair+Display:wght@400;500;600&display=swap" />}
       {wild && (
         <>
           <WildflowerSide side="left" />
@@ -728,7 +735,6 @@ function InvitationContent({ config, slug, guest, preview, onPreviewRsvp }: Prop
           )}
           {c.theme.titleStyle === "stacked" ? (
             <div className="seq flex flex-col items-center gap-1" style={{ ...seqAt(1), fontFamily: '"Cormorant Garamond", Georgia, serif' }}>
-              <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&display=swap" />
               <p className="uppercase tracking-[0.14em] text-[clamp(1.05rem,2.6vw,1.5rem)]">{c.texts.titleLead || L.invited}</p>
               <p className="uppercase tracking-[0.04em] text-[clamp(2.6rem,10vw,5.6rem)] leading-none">{c.texts.title || EVENT_TYPES[c.event.type].label}</p>
               {c.hosts.name2.trim() || c.texts.titleJoin ? <p className="text-[clamp(1.1rem,3vw,1.6rem)]">{c.texts.titleJoin || "of"}</p> : null}
@@ -1059,11 +1065,10 @@ function InvitationContent({ config, slug, guest, preview, onPreviewRsvp }: Prop
               </div>
               {c.venue.embedMap && (c.venue.line1 || c.venue.name) && (
                 <div className={illustrated ? mandapam.venueMap : "hairline overflow-hidden border md:col-span-12"}>
-                  <iframe
+                  <MapEmbed
                     title={c.venue.name || L.venue}
-                    src={`https://www.google.com/maps?q=${encodeURIComponent(mapQuery(c.venue.name, c.venue.line1, c.venue.line2))}&output=embed`}
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
+                    query={mapQuery(c.venue.name, c.venue.line1, c.venue.line2)}
+                    label={L.showMap}
                     className={illustrated ? mandapam.mapFrame : "block h-[320px] w-full border-0 md:h-[380px]"}
                   />
                 </div>

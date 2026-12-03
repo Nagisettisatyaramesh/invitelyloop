@@ -46,7 +46,7 @@ export function DayNote({ note, signature, dateTime, tz, dateLabel, art, preview
       <p className="label day-note-label">{labels.dayNoteLabel}</p>
       {!open ? (
         <button type="button" className="day-note-envelope" onClick={tap} key={nudge} data-nudge={nudge > 0 || undefined} aria-label={locked && !preview ? fill(labels.opensOn, { date: dateLabel }) : labels.tapToOpen}>
-          <img src={art} alt="" />
+          <img src={art} alt="" width={900} height={592} loading="lazy" decoding="async" />
           <span className="day-note-hint">{locked ? fill(labels.opensOn, { date: dateLabel }) : labels.tapToOpen}</span>
         </button>
       ) : (

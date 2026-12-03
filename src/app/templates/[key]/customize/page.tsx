@@ -10,7 +10,11 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ key: string }> }): Promise<Metadata> {
   const template = await catalogTemplate((await params).key);
-  return { title: template ? `Customize ${template.name}` : "Customize", robots: { index: false } };
+  return {
+    title: template ? `Customize ${template.name}` : "Customize",
+    description: "Add your names, dates and venues, see the invitation change as you type, and share it on WhatsApp.",
+    robots: { index: false },
+  };
 }
 
 export default async function CustomizePage({ params }: { params: Promise<{ key: string }> }) {

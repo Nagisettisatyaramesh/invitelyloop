@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { OG_CARD } from "@/lib/og-card";
 import { SHARE_DESCRIPTION } from "@/lib/brand";
@@ -8,6 +8,7 @@ import { displayTitle } from "@/lib/themes";
 import { normalizeConfig } from "@/lib/invite-config";
 import { guestFromLink } from "@/lib/guest-link";
 import { Invitation } from "@/components/invite/Invitation";
+import { FirstScreenImages } from "@/lib/first-screen";
 import type { EventType } from "@/lib/types";
 import { inviteForGuests } from "@/server/invites";
 import { currentUser } from "@/server/session";
@@ -56,6 +57,7 @@ export default async function PublicInvite({ params, searchParams }: Params) {
   const config = normalizeConfig(row.config, row.eventType as EventType);
   return (
     <>
+      <FirstScreenImages config={config} />
       <Invitation config={config} slug={row.slug} guest={guestFromLink(g, ceremonies)} />
       {preview ? (
         // Only its host (or an admin) gets here before it is published.

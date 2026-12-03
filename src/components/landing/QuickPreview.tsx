@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { ArrowRight, RotateCcw, X } from "lucide-react";
 import type { Template } from "@/lib/templates";
 import { sampleFromTemplate } from "@/lib/templates";

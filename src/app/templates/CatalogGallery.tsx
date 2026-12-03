@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent, type MouseEvent, type ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useSearchParams } from "next/navigation";
 import { Search, SlidersHorizontal } from "lucide-react";
 import { CustomizeLink, customizeItem } from "@/components/landing/CustomizeLink";
@@ -91,13 +91,13 @@ export function CatalogGallery({ artwork }: { artwork: { design: string | Templa
         <ul className={styles.grid} hidden={!visible.size}>
           {allTemplates.map(template => (
             <li key={template.key} hidden={!visible.has(template.key)} className={customizeItem}>
-              <Link prefetch={false} href={`/templates/${template.key}${query}`} className={styles.card}
+              <Link href={`/templates/${template.key}${query}`} className={styles.card}
                 aria-haspopup="dialog"
                 onClick={event => {
                   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                   event.preventDefault();
                   setPreview(template);
-                }} aria-label={`Preview ${template.name}, ${template.caption}`}>
+                }}>
                 <div className={styles.art} data-template={template.key}>{thumbnails.get(template.key)}</div>
                 <div className={styles.cardBody}>
                   <div>

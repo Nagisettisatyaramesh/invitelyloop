@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { ArrowRight, CalendarPlus, Check, MapPin, Phone } from "lucide-react";
 import { Countdown } from "@/components/invite/Countdown";
 import { calendarUrl } from "@/lib/format";
-import { MANDAPAM_ARTWORK } from "@/lib/mandapam-artwork";
+import { MANDAPAM_ARTWORK, artworkSrcSet } from "@/lib/mandapam-artwork";
 import { dissolveField } from "@/lib/dissolve";
 import styles from "@/app/landing.module.css";
 
@@ -68,7 +68,7 @@ export function LivePhone({ step, reply, onReply, onNext, onHost }: {
                 <b className={styles.journeySender}>Nikhil</b>
                 <p>We’re getting married! Join us in Hyderabad this February.</p>
                 <button type="button" onClick={onNext} className={styles.journeyShare}>
-                  <img src={MANDAPAM_ARTWORK.temple} alt="" />
+                  <img src={MANDAPAM_ARTWORK.temple} srcSet={artworkSrcSet(MANDAPAM_ARTWORK.temple)} sizes="260px" alt="" loading="lazy" decoding="async" />
                   <span><strong>Nikhil &amp; Sravya</strong><small>28 February 2027 · Hyderabad</small></span>
                   <span>Open invitation <ArrowRight size={14} aria-hidden="true" /></span>
                 </button>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { ArrowUpRight, CalendarDays } from "lucide-react";
 import { MANDAPAM_ARTWORK, artworkAt } from "@/lib/mandapam-artwork";
 import styles from "@/app/landing.module.css";
@@ -66,6 +66,9 @@ export function HeroPreview() {
             </div>
           </div>
           <div className={styles.previewPhone} key={key}>
+            {/* The phone's painting is the largest thing on the first screen; as a CSS background the
+                browser would find it only after the styles. */}
+            <link rel="preload" as="image" href={artworkAt(MANDAPAM_ARTWORK[artwork], 720)} fetchPriority="high" />
             <div className={styles.previewArtwork} aria-hidden="true" style={{ backgroundImage: `url("${artworkAt(MANDAPAM_ARTWORK[artwork], 720)}")` }} />
             <div className={styles.previewInvitation}>
               <p className={styles.previewKicker}>{line}</p>

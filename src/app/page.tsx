@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { ArrowRight, CalendarDays, Link2, Mail, MapPin, Music2 } from "lucide-react";
 import { MANDAPAM_ARTWORK, artworkAt } from "@/lib/mandapam-artwork";
 import { Faq } from "@/components/landing/Faq";

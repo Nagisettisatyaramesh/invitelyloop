@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { sampleFromTemplate } from "@/lib/templates";
 import { Invitation } from "@/components/invite/Invitation";
+import { FirstScreenImages } from "@/lib/first-screen";
 import { TemplatePreview } from "@/components/landing/TemplatePreview";
 import { decodeDraft, previewFromDraft } from "@/lib/template-draft";
 import { displayTitle } from "@/lib/themes";
@@ -48,7 +49,7 @@ export default async function TemplatePage({ params, searchParams }: Params) {
   const draft = decodeDraft(queryParams.d);
   const config = draft ? previewFromDraft(sampleFromTemplate(template), draft) : sampleFromTemplate(template);
   const guest = draft ? guestFromLink(queryParams.g, queryParams.c) : null;
-  const invitation = <Invitation config={config} slug={`template-${template.key}`} guest={guest} preview />;
+  const invitation = <><FirstScreenImages config={config} /><Invitation config={config} slug={`template-${template.key}`} guest={guest} preview /></>;
   // Inside the phone frame: no desktop scrollbar, as on a real phone.
   if (queryParams.embed === "1") return <>{invitation}<style>{"html{scrollbar-width:none}html::-webkit-scrollbar{display:none}"}</style></>;
 
@@ -62,6 +63,8 @@ export default async function TemplatePage({ params, searchParams }: Params) {
   const next = index >= 0 ? collection[index + 1] : undefined;
 
   return (
+    <>
+    <FirstScreenImages config={config} />
     <TemplatePreview
       key={template.key}
       config={config}
@@ -70,5 +73,6 @@ export default async function TemplatePage({ params, searchParams }: Params) {
       previous={previous && { href: `/templates/${previous.key}${query}`, name: previous.name }}
       next={next && { href: `/templates/${next.key}${query}`, name: next.name }}
     />
+    </>
   );
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { desc, eq, like, or } from "drizzle-orm";
 import styles from "@/app/app.module.css";
 import { ActionButton } from "@/components/app/ActionButton";

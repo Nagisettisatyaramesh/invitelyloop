@@ -10,7 +10,8 @@ import { artworkSrc, artworkSrcSet } from "@/lib/mandapam-artwork";
 // A small card showing a template's colours, script and crest. The real, fully live
 // version opens from the template page.
 // `sizes`: how wide the card is shown, so the browser fetches a painting of about that size.
-export function TemplateThumb({ t, sizes = "(max-width: 700px) 50vw, 300px", eager = false }: { t: Template; sizes?: string; eager?: boolean }) {
+// `priority`: a card in the first row, fetched straight away and ahead of other images.
+export function TemplateThumb({ t, sizes = "(max-width: 700px) 50vw, 300px", priority = false }: { t: Template; sizes?: string; priority?: boolean }) {
   const c = PRESETS[t.preset].colors;
   const lang = language(t.language);
   const display = (t.fonts === "schola-geist" || t.fonts === "geist") ? FONT_PAIRS[t.fonts].display : lang.script ? `'${lang.script.family}', 'Bodoni Moda', serif` : "'Bodoni Moda', Didot, serif";
@@ -22,7 +23,7 @@ export function TemplateThumb({ t, sizes = "(max-width: 700px) 50vw, 300px", eag
     const title = s.name2 ? `${s.name1} & ${s.name2}` : artwork === "cradle" ? s.name1 : [s.name1, s.subline].filter(Boolean).join(" ");
     return (
       <div aria-hidden="true" className={curtainStyles.mandapamThumb} data-artwork={artwork}>
-        <img src={src} srcSet={artworkSrcSet(src)} sizes={sizes} alt="" loading={eager ? "eager" : "lazy"} decoding="async" />
+        <img src={src} srcSet={artworkSrcSet(src)} sizes={sizes} alt="" loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined} decoding="async" />
         <span style={{ fontFamily: display, fontSize: "clamp(1.1rem, 10cqi, 2rem)" }}>{title}</span>
       </div>
     );

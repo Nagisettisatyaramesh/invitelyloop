@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { ArrowRight, RotateCcw } from "lucide-react";
 import type { InviteConfig } from "@/lib/types";
 import { InvitationFrame } from "./InvitationFrame";
@@ -116,11 +116,11 @@ export function OpeningPicker({ choices }: { choices: Choice[] }) {
               </button>
             </div>
           </div>
-          <img className={styles.tapNoteDown} data-hidden={tapped || undefined} src="/landing/tap-note-down.webp" width={240} height={349} alt="" aria-hidden="true" />
+          <img className={styles.tapNoteDown} data-hidden={tapped || undefined} src="/landing/tap-note-down.webp" width={240} height={349} alt="" aria-hidden="true" loading="lazy" decoding="async" />
         </div>
         <div ref={stage} className={`${styles.stage} ${styles.openingStage}`}>
           <div className={styles.tapAnchor}>
-            <img className={styles.tapNoteSide} data-hidden={tapped || undefined} src="/landing/tap-note-side.webp" alt="" aria-hidden="true" />
+            <img className={styles.tapNoteSide} data-hidden={tapped || undefined} src="/landing/tap-note-side.webp" width={420} height={245} alt="" aria-hidden="true" loading="lazy" decoding="async" />
           </div>
           <InvitationFrame key={`${current.key}-${selection.revision}`} title={`Try the ${current.label.toLowerCase()} opening`}
             config={current.sample} />

@@ -146,6 +146,16 @@ html { scroll-behavior: smooth; scroll-padding-top: 88px; }
 /* Interface labels on an invitation (where, when, the venue, your name): small and in
    sentence case. The tracked capitals of .eyebrow are kept for stationery lines only (the
    line above the names, a verse source), where they belong to the printed-card tradition. */
+/* The venue's map spot before a guest taps it (Invitation.tsx MapEmbed). */
+.inv .map-placeholder {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  color: var(--inv-accent-deep); cursor: pointer; font: inherit;
+  background: color-mix(in srgb, var(--inv-ink) 4%, transparent);
+  transition: background .2s ease;
+}
+.inv .map-placeholder:hover { background: color-mix(in srgb, var(--inv-ink) 7%, transparent); }
+.inv .map-placeholder:focus-visible { outline: 2px solid var(--inv-accent-deep); outline-offset: -4px; }
+.inv .map-placeholder .label { color: inherit; }
 .inv .label {
   font-family: var(--inv-body);
   font-size: 0.8rem;

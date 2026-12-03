@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { ArrowUpRight } from "lucide-react";
 import { templateByKey } from "@/lib/templates";
 import styles from "@/app/landing.module.css";
@@ -21,7 +21,7 @@ export function InvitationCollection() {
         if (!template) return null;
         return (
           <li key={key} data-reveal className={customizeItem}>
-            <Link href={`/templates/${key}`} className={styles.design} aria-label={`Preview ${label.toLowerCase()} template: ${template.name}`}>
+            <Link href={`/templates/${key}`} className={styles.design}>
               <div className={styles.designArt} aria-hidden="true">
                 <TemplateThumb t={template} sizes={index === 0 ? "(max-width: 700px) 100vw, 560px" : "(max-width: 700px) 50vw, 280px"} />
                 <span className={styles.designPill}>Live preview <ArrowUpRight size={13} /></span>

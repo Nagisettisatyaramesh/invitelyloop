@@ -31,9 +31,9 @@ export default async function Templates() {
           <p>Illustrated invitations for weddings and celebrations.</p>
         </div>
 
-        <CatalogGallery artwork={(await publicTemplates()).map(template => ({
+        <CatalogGallery artwork={(await publicTemplates()).map((template, index) => ({
           design: BUILT_IN_KEYS.has(template.key) ? template.key : template,
-          thumbnail: <TemplateThumb t={template} />,
+          thumbnail: <TemplateThumb t={template} priority={index < 2} />,
         }))} />
 
       </main>

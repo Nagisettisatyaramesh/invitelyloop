@@ -193,7 +193,7 @@
 .dateField:focus-within { outline: 2px solid var(--gold); outline-offset: 1px; border-color: var(--gold); }
 .dateField svg { flex: none; color: var(--clay-dark); }
 .dateText { font-size: .95rem; }
-.dateText[data-empty] { color: #9a8b7d; }
+.dateText[data-empty] { color: var(--ink-3); }
 .dateNative { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
 .dateText { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 640px) {

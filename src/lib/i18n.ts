@@ -24,6 +24,7 @@ export type BaseLabels = {
   addToCalendar: string;
   venue: string;
   openMaps: string;
+  showMap: string;
   gettingThere: string;
   stayingOver: string;
   moments: string;
@@ -117,6 +118,7 @@ const en: BaseLabels = {
   addToCalendar: "Add to calendar",
   venue: "The venue",
   openMaps: "Open in Maps",
+  showMap: "Show map",
   gettingThere: "Getting there",
   stayingOver: "Staying over",
   moments: "Moments",
@@ -174,6 +176,7 @@ const hi: BaseLabels = {
   addToCalendar: "कैलेंडर में जोड़ें",
   venue: "स्थान",
   openMaps: "मैप में खोलें",
+  showMap: "मैप दिखाएँ",
   gettingThere: "पहुँचने का रास्ता",
   stayingOver: "ठहरने की व्यवस्था",
   moments: "यादें",
@@ -231,6 +234,7 @@ const ta: BaseLabels = {
   addToCalendar: "காலெண்டரில் சேர்க்க",
   venue: "இடம்",
   openMaps: "வரைபடத்தில் காண",
+  showMap: "வரைபடத்தைக் காட்டு",
   gettingThere: "வழி",
   stayingOver: "தங்குமிடம்",
   moments: "நினைவுகள்",
@@ -288,6 +292,7 @@ const ar: BaseLabels = {
   addToCalendar: "أضف إلى التقويم",
   venue: "المكان",
   openMaps: "افتح في الخرائط",
+  showMap: "اعرض الخريطة",
   gettingThere: "كيفية الوصول",
   stayingOver: "الإقامة",
   moments: "لحظات",
@@ -345,6 +350,7 @@ const es: BaseLabels = {
   addToCalendar: "Añadir al calendario",
   venue: "El lugar",
   openMaps: "Abrir en Maps",
+  showMap: "Ver mapa",
   gettingThere: "Cómo llegar",
   stayingOver: "Alojamiento",
   moments: "Momentos",
@@ -402,6 +408,7 @@ const fr: BaseLabels = {
   addToCalendar: "Ajouter au calendrier",
   venue: "Le lieu",
   openMaps: "Ouvrir dans Maps",
+  showMap: "Afficher la carte",
   gettingThere: "S’y rendre",
   stayingOver: "Hébergement",
   moments: "Moments",

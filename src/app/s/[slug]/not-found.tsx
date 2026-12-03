@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import shared from "@/app/landing.module.css";
 import styles from "@/app/app.module.css";
 

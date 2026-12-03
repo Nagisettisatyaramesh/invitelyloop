@@ -145,9 +145,9 @@ export function mandapamArtwork(value: unknown): MandapamArtwork {
     : "temple";
 }
 
-// Smaller copies of the bundled paintings (scripts/artwork-sizes.mjs): 360 and 720 px wide,
+// Smaller copies of the bundled paintings (scripts/artwork-sizes.mjs): 360, 540 and 720 px wide,
 // beside the 1024 px original. Uploaded artwork has none and is used as it is.
-const SIZED_WIDTHS = [360, 720] as const;
+const SIZED_WIDTHS = [360, 540, 720] as const;
 const sizedName = (src: string) => /^\/landing\/([\w-]+)\.webp$/.exec(src)?.[1];
 const bundled = new Set<string>([...Object.values(MANDAPAM_ARTWORK), ...Object.values(ILLUSTRATED_REVEALS).flatMap((r) => (r?.before ? [r.before] : []))]);
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { ArrowLeft, ChevronLeft, ChevronRight, Monitor, RotateCcw, Smartphone } from "lucide-react";
 import type { InviteConfig } from "@/lib/types";
 import { Invitation } from "@/components/invite/Invitation";

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Icon } from "@/components/icons/Icon";
 import { Decor, DECOR_NAMES } from "@/components/icons/Decor";
 import { ICONS, ICON_CATEGORIES } from "@/components/icons/registry";

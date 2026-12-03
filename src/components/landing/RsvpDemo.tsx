@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, type KeyboardEvent } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { ArrowRight, Check } from "lucide-react";
 import { guestSteps, LivePhone, type Reply } from "./LivePhone";
 import { FEATURES } from "@/lib/features";

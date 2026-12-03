@@ -63,8 +63,8 @@ export default function Privacy() {
         <ul className="grid list-disc gap-2 ps-6">
           <li>Cloudflare, which hosts the site and stores accounts and invitations.</li>
           <li>Google, for sign-in.</li>
-          <li>Google Fonts, to load typefaces. Loading them tells Google your network address.</li>
-          <li>Google Maps, only when an invitation shows a map or a guest taps for directions. Google then sees that the map was opened.</li>
+          <li>Google Fonts, for some invitation typefaces and Indian scripts. Loading them tells Google your network address. Invite Loop serves the typefaces of its own pages itself.</li>
+          <li>Google Maps, only when a guest taps Show map or opens directions. Google then sees that the map was opened.</li>
           <li>WhatsApp, when a host shares an invitation there. That leaves this site and is governed by WhatsApp&apos;s own terms.</li>
         </ul>
       </section>

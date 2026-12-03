@@ -18,8 +18,11 @@ const config = [
       "@next/next/no-page-custom-font": "off",
       // `_name` marks a value left out on purpose, e.g. `const { key: _key, ...rest } = row`.
       "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_", varsIgnorePattern: "^_", ignoreRestSiblings: true }],
+      // Links come from src/components/Link, which doesn't prefetch server-rendered pages.
+      "no-restricted-imports": ["error", { paths: [{ name: "next/link", message: "Use @/components/Link, which doesn't prefetch pages that cost a server render." }] }],
     },
   },
+  { files: ["src/components/Link.tsx"], rules: { "no-restricted-imports": "off" } },
 ];
 
 export default config;

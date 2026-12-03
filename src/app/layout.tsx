@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import "./google-fonts.css";
 import "./globals.css";
 import { AgentationToolbar } from "@/components/dev/AgentationToolbar";
 import { BRAND, SITE_URL } from "@/lib/brand";
@@ -19,10 +20,6 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Jost:wght@300;400;500&display=swap" />
-      </head>
       <body>
         {children}
         {process.env.NODE_ENV === "development" && <AgentationToolbar />}

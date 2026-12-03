@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState, useTransition } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { ArrowLeft, Plus, Trash2, Upload } from "lucide-react";
 import { Invitation } from "@/components/invite/Invitation";
 import { sampleFromTemplate, type Template } from "@/lib/templates";
