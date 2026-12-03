@@ -63,7 +63,8 @@ export async function POST(request: NextRequest) {
   const local = process.env.E2E_LOGIN === "on" && LOCAL_HOST.test(request.headers.get("host") ?? "");
   if (!local) {
     if (!passcodeLoginEnabled()) return notFound();
-    if (!samePasscode(String(form?.get("passcode") ?? ""), process.env.TEST_LOGIN_PASSCODE!)) {
+    // Spaces copied around the passcode by accident do not count.
+    if (!samePasscode(String(form?.get("passcode") ?? "").trim(), process.env.TEST_LOGIN_PASSCODE!.trim())) {
       const back = new URL("/login", request.url);
       back.searchParams.set("error", "passcode");
       if (next) back.searchParams.set("next", safeNext(next));
