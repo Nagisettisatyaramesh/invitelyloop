@@ -44,6 +44,12 @@ export function LandingHeader({ createHref, activePage }: { createHref: string; 
   }, [open]);
 
   return (
+    <>
+    {/* The pages' own fonts, fetched with the HTML: without these the first paint uses a fallback
+        and the heading reflows when they arrive, shifting the page. */}
+    <link rel="preload" href="/landing/geist-latin.woff2" as="font" type="font/woff2" crossOrigin="" />
+    <link rel="preload" href="/fonts/schola-regular.woff" as="font" type="font/woff" crossOrigin="" />
+    <link rel="preload" href="/fonts/schola-italic.woff" as="font" type="font/woff" crossOrigin="" />
     <header ref={header} className={styles.header} data-scrolled={scrolled} onKeyDown={event => {
       if (event.key === "Escape" && open) {
         setOpen(false);
@@ -77,5 +83,6 @@ export function LandingHeader({ createHref, activePage }: { createHref: string; 
         </button>
       </div>
     </header>
+    </>
   );
 }
