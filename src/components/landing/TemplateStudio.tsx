@@ -169,6 +169,7 @@ export function TemplateStudio({ template, sample, signedIn, saved }: { template
   const [origin, setOrigin] = useState("");
   useEffect(() => setOrigin(location.origin), []);
   // A published invitation is shared at its own address; otherwise the link carries the edits.
+  const isLive = Boolean(saved?.published && liveSlug);
   const previewLink = saved?.published && liveSlug ? `${origin}/s/${liveSlug}` : `${origin}/templates/${template.key}?embed=1&d=${encodeDraft(draft)}`;
   // The guest's own link: the invitation with this guest's name and ceremonies.
   const guestQuery = [guestName.trim() ? `g=${encodeURIComponent(guestName.trim())}` : "", access?.events?.length ? `c=${access.events.join(",")}` : ""].filter(Boolean).join("&");
@@ -292,11 +293,15 @@ export function TemplateStudio({ template, sample, signedIn, saved }: { template
           <h2 id="share-title">Share your invitation</h2>
           <button type="button" aria-label="Close" onClick={() => setShareOpen(false)}><X size={18} /></button>
         </div>
-        <p>This link opens your invitation exactly as it looks now. Send it to family to see it, or open it on your phone.</p>
-        <input className={styles.shareLink} readOnly value={previewLink} onFocus={(event) => event.currentTarget.select()} aria-label="Preview link" />
+        {isLive ? (
+          <p>This is your published invitation&apos;s own link. Send it to your guests.</p>
+        ) : (
+          <p>This link shows how your invitation looks now, for you and family to check. It is marked <strong>PREVIEW</strong> across the page. To share the real invitation with guests, {saved ? "publish it" : "save it and publish it"}.</p>
+        )}
+        <input className={styles.shareLink} readOnly value={previewLink} onFocus={(event) => event.currentTarget.select()} aria-label={isLive ? "Invitation link" : "Preview link"} />
         <div className={styles.shareActions}>
           <button type="button" className={shared.primary} onClick={copyPreviewLink}><Copy size={16} aria-hidden="true" /> {copied ? "Copied" : "Copy link"}</button>
-          <a className={shared.secondary} href={`https://wa.me/?text=${encodeURIComponent(`${shareText}\n${previewLink}`)}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+          {isLive && <a className={shared.secondary} href={`https://wa.me/?text=${encodeURIComponent(`${shareText}\n${previewLink}`)}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
           <a className={shared.secondary} href={previewLink} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" /> Open</a>
         </div>
       </dialog>
@@ -425,6 +430,11 @@ export function TemplateStudio({ template, sample, signedIn, saved }: { template
               <p className={styles.legendNote}>This invitation is a draft, so guests cannot open it yet. Publish it to share its own link.</p>
               <div className={styles.actions}>
                 <button type="button" className={shared.primary} disabled={publishing} onClick={publishNow}>{publishing ? "Publishing…" : "Publish to share"}</button>
+              </div>
+              </> : !saved ? <>
+              <p className={styles.legendNote}>To send this to guests, save your invitation and publish it. Guests then get its own link, with their name and ceremonies.</p>
+              <div className={styles.actions}>
+                {FEATURES.accounts && <button type="button" className={shared.primary} onClick={continueToDraft}>Save invitation</button>}
               </div>
               </> : <>
               <p className={styles.legendNote}>The message carries this guest’s own invitation link, with their name and ceremonies.</p>

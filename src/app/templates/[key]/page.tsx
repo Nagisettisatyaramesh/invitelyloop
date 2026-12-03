@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { sampleFromTemplate } from "@/lib/templates";
 import { Invitation } from "@/components/invite/Invitation";
+import { PreviewWatermark } from "@/components/invite/PreviewWatermark";
 import { FirstScreenImages } from "@/lib/first-screen";
 import { TemplatePreview } from "@/components/landing/TemplatePreview";
 import { decodeDraft, previewFromDraft } from "@/lib/template-draft";
 import { displayTitle } from "@/lib/themes";
 import { catalogFilters, catalogQuery, matchingTemplates, type CatalogParams } from "../catalog";
-import { BRAND, SHARE_DESCRIPTION } from "@/lib/brand";
+import { BRAND } from "@/lib/brand";
 import { OG_CARD } from "@/lib/og-card";
 import { guestFromLink } from "@/lib/guest-link";
 import { catalogTemplate, publicTemplates } from "@/server/catalog";
@@ -31,12 +32,14 @@ export async function generateMetadata({ params, searchParams }: Params): Promis
     const title = displayTitle(previewFromDraft(sampleFromTemplate(template), draft)) || template.name;
     const { d, g } = await searchParams;
     // The link preview: the painting with the names, the date and the guest's name.
-    const image = { url: `/templates/${template.key}/og?d=${d}${g ? `&g=${encodeURIComponent(g.slice(0, 60))}` : ""}`, ...OG_CARD, alt: `${title} invitation` };
-    const description = SHARE_DESCRIPTION;
+    // A draft preview (not published): its link preview says so, so it is not mistaken for the
+    // real invitation the hosts publish.
+    const image = { url: `/templates/${template.key}/og?d=${d}${g ? `&g=${encodeURIComponent(g.slice(0, 60))}` : ""}`, ...OG_CARD, alt: `${title} invitation preview` };
+    const description = "Draft preview, not published yet.";
     return {
-      title: { absolute: `${title} · You're invited` }, description, robots: { index: false },
-      openGraph: { title: `${title} · You're invited`, description, type: "website", siteName: BRAND, images: [image] },
-      twitter: { card: "summary_large_image", title: `${title} · You're invited`, description, images: [image] },
+      title: { absolute: `Preview · ${title}` }, description, robots: { index: false },
+      openGraph: { title: `Preview · ${title}`, description, type: "website", siteName: BRAND, images: [image] },
+      twitter: { card: "summary_large_image", title: `Preview · ${title}`, description, images: [image] },
     };
   }
   return { title: template ? `${template.name} · Invitation template` : "Invitation template", description: template?.blurb ?? `An illustrated invitation design from ${BRAND}.` };
@@ -49,7 +52,8 @@ export default async function TemplatePage({ params, searchParams }: Params) {
   const draft = decodeDraft(queryParams.d);
   const config = draft ? previewFromDraft(sampleFromTemplate(template), draft) : sampleFromTemplate(template);
   const guest = draft ? guestFromLink(queryParams.g, queryParams.c) : null;
-  const invitation = <><FirstScreenImages config={config} /><Invitation config={config} slug={`template-${template.key}`} guest={guest} preview /></>;
+  // A link carrying someone's unpublished edits is marked as a preview over the whole page.
+  const invitation = <><FirstScreenImages config={config} /><Invitation config={config} slug={`template-${template.key}`} guest={guest} preview />{draft && <PreviewWatermark />}</>;
   // Inside the phone frame: no desktop scrollbar, as on a real phone.
   if (queryParams.embed === "1") return <>{invitation}<style>{"html{scrollbar-width:none}html::-webkit-scrollbar{display:none}"}</style></>;
 
