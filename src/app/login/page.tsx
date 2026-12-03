@@ -33,6 +33,16 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             ? <GoogleButton next={next} />
             : <p className={styles.error} role="alert">Google sign-in is not set up on this server yet (GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET).</p>}
           <small>A new account is made the first time you sign in. We only use your name and email address.</small>
+          {/* Local development only: the end-to-end test sign-in (E2E_LOGIN=on, answers on localhost only). */}
+          {process.env.E2E_LOGIN === "on" && process.env.NODE_ENV === "development" && (
+            <form method="get" action="/api/test-login" className="mt-6 grid gap-2 border-t pt-5" style={{ borderColor: "var(--line)" }}>
+              <label htmlFor="test-email" className="text-sm font-medium">Local test sign-in (no Google)</label>
+              <input id="test-email" name="email" type="email" required placeholder="you@example.test" className="rounded-md border px-3 py-2" style={{ borderColor: "var(--line-2)" }} />
+              <input type="hidden" name="next" value={next} />
+              <button type="submit" className={shared.secondary}>Sign in locally</button>
+              <small>Shown only on this computer while E2E_LOGIN=on. Emails in ADMIN_EMAILS become admins.</small>
+            </form>
+          )}
         </div>
       </main>
     </div>

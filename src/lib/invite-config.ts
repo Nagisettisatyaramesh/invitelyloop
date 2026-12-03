@@ -147,6 +147,13 @@ export function defaultConfig(type: EventType, name1 = "", name2 = "", opts: Con
 // Links a guest can tap: only web addresses (never javascript: or data: ones).
 const webLink = (value: unknown) => (typeof value === "string" && /^https?:\/\/\S+$/i.test(value.trim()) ? value.trim() : "");
 
+// Only an 11-character YouTube id and a short title are kept.
+function readVideo(raw: unknown): InviteConfig["extras"]["video"] {
+  const v = raw && typeof raw === "object" ? raw as Record<string, unknown> : {};
+  const youtubeId = typeof v.youtubeId === "string" && /^[A-Za-z0-9_-]{11}$/.test(v.youtubeId) ? v.youtubeId : "";
+  return youtubeId ? { youtubeId, title: typeof v.title === "string" ? v.title.slice(0, 120) : "" } : undefined;
+}
+
 export function normalizeConfig(raw: unknown, type: EventType = "wedding"): InviteConfig {
   const r = (raw && typeof raw === "object" ? raw : {}) as Partial<InviteConfig>;
   const language = r.event?.language === "ml" ? "en" : r.event?.language || "en";
@@ -187,6 +194,7 @@ export function normalizeConfig(raw: unknown, type: EventType = "wedding"): Invi
       alternateLanguage: readAlternateLanguage(r.extras?.alternateLanguage),
       birthdaySurprise: type === "birthday" && r.extras?.birthdaySurprise === true,
       unlockAt: typeof r.extras?.unlockAt === "string" && !Number.isNaN(Date.parse(r.extras.unlockAt)) ? r.extras.unlockAt : "",
+      video: readVideo(r.extras?.video),
     },
   };
 }

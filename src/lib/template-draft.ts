@@ -2,6 +2,7 @@ import { readAlternateLanguage } from "./alternate-language";
 import { fromLocalInput } from "./format";
 import { CLASSIC_INKS, FONT_PAIRS, PRESETS } from "./themes";
 import { OPENINGS, type InviteConfig } from "./types";
+import { readYouTube } from "./youtube";
 
 export const draftKey = (key: string) => `invitely:template:${key}`;
 
@@ -39,6 +40,37 @@ export function quickFunctions(value: unknown): QuickFunction[] {
   }));
 }
 
+// The families' names (the invitation's credits: "Bride's family: Padma & Srinivas Rao"), kept in
+// the draft as JSON. At most eight lines, each label and name clipped.
+export type FamilyLine = { label: string; value: string };
+
+export function familyLines(value: unknown): FamilyLine[] | null {
+  const parsed = decodeDraftJson(value);
+  if (!Array.isArray(parsed)) return null;
+  const text = (input: unknown, max: number) => typeof input === "string" ? input.slice(0, max) : "";
+  return parsed.slice(0, 8).map((line) => ({ label: text(line?.label, 60), value: text(line?.value, 160) }));
+}
+
+// Music the host picked in the studio: none, the soft built-in tune, or a song from YouTube.
+export const MUSIC_CHOICES = ["none", "synth", "youtube"] as const;
+
+function musicFromDraft(config: InviteConfig, draft: Record<string, unknown>): InviteConfig["music"] {
+  const choice = MUSIC_CHOICES.find((value) => value === draft.music);
+  if (!choice) return config.music;
+  if (choice !== "youtube") return { ...config.music, source: choice };
+  const song = readYouTube(typeof draft.musicUrl === "string" ? draft.musicUrl : "");
+  // Until a working link is pasted, the invitation keeps its current music.
+  return song ? { ...config.music, source: "youtube", youtubeId: song.id, youtubeStart: song.start } : config.music;
+}
+
+function videoFromDraft(config: InviteConfig, draft: Record<string, unknown>): InviteConfig["extras"]["video"] {
+  if (typeof draft.videoUrl !== "string") return config.extras.video;
+  const video = readYouTube(draft.videoUrl);
+  if (!video) return undefined;
+  const title = typeof draft.videoTitle === "string" ? draft.videoTitle.trim().slice(0, 120) : "";
+  return { youtubeId: video.id, title };
+}
+
 export function applyTemplateDraft(config: InviteConfig, input: unknown): InviteConfig {
   if (!input || typeof input !== "object") return config;
   const draft = input as Record<string, unknown>;
@@ -70,7 +102,6 @@ export function applyTemplateDraft(config: InviteConfig, input: unknown): Invite
     ? fromLocalInput(unlock, config.event.timezone)
     : typeof draft.unlockAt === "string" ? "" : config.extras.unlockAt;
   const mode = (["form", "whatsapp", "both"] as const).find(value => value === draft.rsvpMode) ?? config.rsvp.mode;
-  const upi = field("upiId", config.extras.gift.upiId, 100);
   const map = typeof draft.mapsUrl === "string" ? googleMapsLink(draft.mapsUrl) : undefined;
   const addedFunctions = quickFunctions(draft.functions).flatMap(({ id, title, time, venue }) => {
     if (!title.trim()) return [];
@@ -95,15 +126,16 @@ export function applyTemplateDraft(config: InviteConfig, input: unknown): Invite
     },
     music: config.extras.birthdaySurprise && typeof draft.surpriseMusic === "string"
       ? { ...config.music, source: draft.surpriseMusic === "yes" ? "synth" : "none" }
-      : config.music,
+      : musicFromDraft(config, draft),
+    credits: (() => {
+      const lines = familyLines(draft.families);
+      return lines ? lines.filter((line) => line.label.trim() || line.value.trim()).map((line) => ({ label: line.label.trim(), value: line.value.trim() })) : config.credits;
+    })(),
     extras: {
       ...config.extras, alternateLanguage, unlockAt, wishBook: toggle("wishBook", config.extras.wishBook),
-      gift: {
-        ...config.extras.gift,
-        upiId: /^[\w.-]{2,}@[\w.-]{2,}$/.test(upi) ? upi : "",
-        upiName: field("upiName", config.extras.gift.upiName, 100),
-        note: field("giftNote", config.extras.gift.note, 500),
-      },
+      // UPI gifts are not offered in the studio: a design's own gift wording is not carried over.
+      gift: { ...config.extras.gift, note: "", upiId: "", upiName: "" },
+      video: videoFromDraft(config, draft),
     },
     event: { ...config.event, headline: field("headline", config.event.headline), dateTime, city },
     hosts: { ...config.hosts, subline: field("subline", config.hosts.subline) },

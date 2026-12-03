@@ -203,3 +203,10 @@
 
 /* A short line under a section title in the studio. */
 .legendNote { margin: -2px 0 10px; color: var(--ink-2); font-size: .88rem; }
+
+/* Family names: a title and the names on one row, with a remove button */
+.familyRow { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr) auto; align-items: end; gap: 8px; }
+.removeFamily { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; color: var(--ink-2); }
+.removeFamily:hover { background: var(--ivory); color: var(--clay-dark); }
+.addFamily { display: inline-flex; align-items: center; gap: 6px; width: fit-content; min-height: 40px; font-size: .88rem; font-weight: 600; color: var(--clay-dark); }
+@media (max-width: 560px) { .familyRow { grid-template-columns: minmax(0, 1fr) auto; } .familyRow > label:first-child { grid-column: 1 / -1; } }

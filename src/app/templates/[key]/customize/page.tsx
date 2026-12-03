@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { sampleFromTemplate } from "@/lib/templates";
 import { TemplateStudio } from "@/components/landing/TemplateStudio";
 import { catalogTemplate } from "@/server/catalog";
@@ -17,9 +17,16 @@ export async function generateMetadata({ params }: { params: Promise<{ key: stri
   };
 }
 
-export default async function CustomizePage({ params }: { params: Promise<{ key: string }> }) {
+// Anyone can look at a design's sample (and try their names in the gallery's quick preview);
+// customizing it needs an account, so visitors sign in first and come straight back here.
+export default async function CustomizePage({ params, searchParams }: { params: Promise<{ key: string }>; searchParams: Promise<{ save?: string }> }) {
   const user = await currentUser();
-  const template = await catalogTemplate((await params).key, { drafts: user?.isAdmin });
+  const { key } = await params;
+  if (!user) {
+    const back = `/templates/${encodeURIComponent(key)}/customize${(await searchParams).save === "1" ? "?save=1" : ""}`;
+    redirect(`/login?next=${encodeURIComponent(back)}`);
+  }
+  const template = await catalogTemplate(key, { drafts: user?.isAdmin });
   if (!template) notFound();
   return <TemplateStudio template={template} sample={sampleFromTemplate(template)} signedIn={Boolean(user)} />;
 }

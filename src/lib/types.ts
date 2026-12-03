@@ -175,6 +175,7 @@ export type InviteConfig = {
     alternateLanguage?: AlternateLanguage;
     birthdaySurprise?: boolean;
     unlockAt?: string; // ISO time: until then guests see a countdown instead of the invitation
+    video?: { youtubeId: string; title: string }; // a YouTube video on the page: a pre-wedding shoot, a family film
   };
 };
 

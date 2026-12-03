@@ -398,6 +398,7 @@ function InvitationContent({ config, slug, guest, preview, onPreviewRsvp }: Prop
     c.extras.faq.length > 0 ||
     c.extras.party.length > 0 ||
     /^https?:\/\//i.test(c.extras.livestream.url.trim()) ||
+    Boolean(c.extras.video?.youtubeId) ||
     c.photos.length > 0 ||
     c.texts.tagline.trim()
   );
@@ -1172,6 +1173,26 @@ function InvitationContent({ config, slug, guest, preview, onPreviewRsvp }: Prop
               <a href={c.extras.livestream.url.trim()} target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
                 {c.extras.livestream.label || "Watch live"} <span aria-hidden="true">↗</span>
               </a>
+            </div>
+          </Section>
+        )}
+
+        {/* A video the hosts chose: a pre-wedding shoot, a family film (YouTube, privacy-enhanced) */}
+        {c.extras.video?.youtubeId && (
+          <Section id="video" className="pb-24">
+            <div className="flex flex-col items-center gap-5 text-center">
+              <p className="label">{c.extras.video.title || "Watch our video"}</p>
+              <div className="w-full max-w-3xl overflow-hidden rounded-lg" style={{ aspectRatio: "16 / 9", background: "#000" }}>
+                <iframe
+                  src={`https://www.youtube-nocookie.com/embed/${c.extras.video.youtubeId}?rel=0&modestbranding=1&playsinline=1`}
+                  title={c.extras.video.title || "Video"}
+                  className="h-full w-full"
+                  loading="lazy"
+                  allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+                  allowFullScreen
+                  referrerPolicy="strict-origin-when-cross-origin"
+                />
+              </div>
             </div>
           </Section>
         )}

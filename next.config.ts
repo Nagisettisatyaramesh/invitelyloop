@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
 
 // In `next dev`, the Cloudflare bindings (the D1 database, the R2 uploads) come from wrangler's
 // local emulation, the same ones `npm run preview` and the live worker use.
-if (process.argv.includes("dev")) initOpenNextCloudflareForDev();
+// The page worker that `next dev` starts has no "dev" in its command line, so NODE_ENV is
+// checked too (it is "production" in every build).
+if (process.argv.includes("dev") || process.env.NODE_ENV === "development") initOpenNextCloudflareForDev();
 
 export default nextConfig;

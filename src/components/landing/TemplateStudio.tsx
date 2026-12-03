@@ -16,6 +16,8 @@ import styles from "@/app/templates/studio.module.css";
 import { StudioQuickStart } from "./StudioQuickStart";
 import { DateTimeField } from "./DateTimeField";
 import { SecondLanguageFields } from "./SecondLanguageFields";
+import { StudioFamilyFields, StudioMusicFields, StudioVideoFields } from "./StudioMediaFields";
+import { readYouTube } from "@/lib/youtube";
 import shared from "@/app/landing.module.css";
 import { createInvite, saveInvite, setPublished } from "@/app/dashboard/actions";
 
@@ -70,7 +72,8 @@ export function TemplateStudio({ template, sample, signedIn, saved }: { template
     ? { ...defaultOpeningOptions, mandapam: [illustratedReveal.name, illustratedReveal.hint] }
     : defaultOpeningOptions;
   const invalidWhatsApp = config.rsvp.mode === "whatsapp" && !/^\d{8,15}$/.test(draft.whatsapp?.replace(/\D/g, "") ?? "");
-  const invalidUpi = Boolean(draft.upiId?.trim()) && !config.extras.gift.upiId;
+  const invalidMusic = draft.music === "youtube" && Boolean(draft.musicUrl?.trim()) && !readYouTube(draft.musicUrl);
+  const invalidVideo = Boolean(draft.videoUrl?.trim()) && !readYouTube(draft.videoUrl);
   const title = displayTitle(config);
   const slug = draft.slug || slugify(title);
   const ceremonyOptions = useMemo(() => [
@@ -214,10 +217,10 @@ export function TemplateStudio({ template, sample, signedIn, saved }: { template
       requestAnimationFrame(() => document.getElementById("studio-mapsUrl")?.focus());
       return;
     }
-    if (invalidWhatsApp || invalidUpi) {
+    if (invalidWhatsApp || invalidMusic || invalidVideo) {
       setTab("details");
       setMobileView("edit");
-      requestAnimationFrame(() => document.getElementById(invalidWhatsApp ? "studio-whatsapp" : "studio-upi")?.focus());
+      requestAnimationFrame(() => document.getElementById(invalidWhatsApp ? "studio-whatsapp" : invalidMusic ? "studio-musicUrl" : "studio-videoUrl")?.focus());
       return;
     }
     setSaveError("");
@@ -341,6 +344,9 @@ export function TemplateStudio({ template, sample, signedIn, saved }: { template
                 A note to guests
                 <textarea id="studio-story" rows={4} maxLength={1500} value={draft.story ?? ""} onChange={event => update("story", event.target.value)} />
               </label>
+              {sample.credits.length > 0 || draft.families ? <StudioFamilyFields sample={sample} config={config} draft={draft} update={update} /> : null}
+              <StudioMusicFields sample={sample} config={config} draft={draft} update={update} />
+              <StudioVideoFields sample={sample} config={config} draft={draft} update={update} />
               <div className="grid gap-1.5">
                 {/* Same label style as the venue fields above; the hint and error sit underneath. */}
                 <label className="field" htmlFor="studio-mapsUrl">
@@ -391,18 +397,6 @@ export function TemplateStudio({ template, sample, signedIn, saved }: { template
                 <DateTimeField value={draft.unlockAt ?? ""} onChange={value => update("unlockAt", value)} placeholder="Straight away (no countdown)" />
                 <p>Optional. Guests see a countdown until this time in {config.event.timezone}.</p>
               </label>
-              {template.type !== "corporate" && <>
-                <label className="field">UPI gift address
-                  <input id="studio-upi" aria-invalid={invalidUpi} value={draft.upiId ?? ""} placeholder="name@bank" maxLength={100} onChange={event => update("upiId", event.target.value)} />
-                  {invalidUpi && <p role="alert">Use a UPI address in the format name@bank.</p>}
-                </label>
-                <label className="field">UPI recipient name
-                  <input value={draft.upiName ?? ""} maxLength={100} onChange={event => update("upiName", event.target.value)} />
-                </label>
-                <label className="field">Gift note
-                  <textarea rows={3} value={draft.giftNote ?? ""} maxLength={500} onChange={event => update("giftNote", event.target.value)} />
-                </label>
-              </>}
             </div>
           ) : tab === "share" ? (
             <div className={styles.controls}>
