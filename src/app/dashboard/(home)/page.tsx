@@ -10,12 +10,22 @@ import type { EventType } from "@/lib/types";
 import { listInvites } from "@/server/invites";
 import { catalogTemplate } from "@/server/catalog";
 import { requireUser } from "@/server/session";
+import { and, eq, inArray } from "drizzle-orm";
+import { getDb, schema } from "@/server/db";
 import { InviteActions } from "./InviteActions";
 import { DeleteAccount } from "./DeleteAccount";
 
-export default async function Dashboard() {
+export default async function Dashboard({ searchParams }: { searchParams: Promise<{ published?: string }> }) {
   const user = await requireUser("/dashboard");
   const rows = await listInvites(user.id);
+  const { published: justPublished } = await searchParams;
+  // Which of these invitations are paid for (publishing is a one-time payment).
+  const paidIds = new Set(rows.length
+    ? (await getDb().select({ inviteId: schema.payments.inviteId }).from(schema.payments)
+        .where(and(inArray(schema.payments.inviteId, rows.map((r) => r.id)), eq(schema.payments.status, "paid")))).map((p) => p.inviteId)
+    : []);
+  const live = rows.find((r) => r.id === justPublished && r.published && !r.takenDown);
+  const liveTitle = live ? displayTitle(normalizeConfig(live.config, live.eventType as EventType)) || "Your invitation" : "";
   const designs = await Promise.all(rows.map((row) => catalogTemplate(row.templateKey, { drafts: true })));
   return (
     <main className={`${shared.shell} ${styles.main}`}>
@@ -26,6 +36,18 @@ export default async function Dashboard() {
         </div>
         <Link href="/templates" className={shared.primary}><Plus size={17} aria-hidden="true" style={{ marginRight: 6 }} /> New invitation</Link>
       </div>
+      {live && (
+        <div role="status" className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl px-5 py-4" style={{ background: "#e3f3e6", border: "1px solid #b9dcc1" }}>
+          <div>
+            <p className="font-semibold" style={{ color: "#1f6b34" }}>Payment received. {liveTitle} is live.</p>
+            <p className="text-sm">Guests can open it at /s/{live.slug}. Share it on WhatsApp below.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <a className={shared.primary} href={`https://wa.me/?text=${encodeURIComponent(`You’re invited to ${liveTitle}.\n${process.env.NEXT_PUBLIC_APP_URL ?? ""}/s/${live.slug}`)}`} target="_blank" rel="noopener noreferrer">Share on WhatsApp</a>
+            <a className={shared.secondary} href={`/s/${live.slug}`} target="_blank" rel="noopener">Open</a>
+          </div>
+        </div>
+      )}
       {rows.length === 0 ? (
         <div className={styles.empty}>
           <h2>Nothing here yet</h2>
@@ -48,7 +70,7 @@ export default async function Dashboard() {
                 <div className={styles.cardBody}>
                   <h2 className={styles.cardTitle}>{title}</h2>
                   <p className={styles.cardMeta}>{shortDate(config.event.dateTime, config.event.timezone) || "No date yet"}</p>
-                  <p className={styles.cardLink}>/s/{row.slug}</p>
+                  <p className={styles.cardLink}>/s/{row.slug}{paidIds.has(row.id) && <span style={{ marginLeft: 8, color: "#1f6b34", fontWeight: 600 }}>· Paid</span>}</p>
                 </div>
                 <InviteActions id={row.id} slug={row.slug} title={title} published={row.published} takenDown={row.takenDown} />
               </li>

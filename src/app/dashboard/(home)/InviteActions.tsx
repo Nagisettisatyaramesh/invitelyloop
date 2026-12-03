@@ -16,9 +16,11 @@ export function InviteActions({ id, slug, title, published, takenDown }: { id: s
   useEffect(() => setOrigin(location.origin), []);
   const link = () => `${origin || location.origin}/s/${slug}`;
 
-  const run = (action: () => Promise<{ error?: string }>) => start(async () => {
+  const run = (action: () => Promise<{ error?: string; needsPayment?: boolean }>) => start(async () => {
     setError("");
     const result = await action();
+    // Publishing an invitation that is not paid for yet goes to checkout.
+    if (result.needsPayment) { router.push(`/pay/${id}`); return; }
     if (result.error) setError(result.error);
     router.refresh();
   });

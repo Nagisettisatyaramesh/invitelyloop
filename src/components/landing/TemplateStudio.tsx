@@ -144,6 +144,8 @@ export function TemplateStudio({ template, sample, signedIn, saved }: { template
     setSaveError("");
     const save = await saveInvite(saved.id, draft);
     const result = save.ok ? await setPublished(saved.id, true) : save;
+    // Not paid for yet: the edits are saved, so go to checkout, which publishes once paid.
+    if (!result.ok && "needsPayment" in result && result.needsPayment) { router.push(`/pay/${saved.id}`); return; }
     if (save.ok) { setLiveSlug(save.slug); setSaveState("saved"); }
     if (!result.ok) setSaveError(result.error);
     router.refresh(); // the page gives the studio the published state

@@ -12,7 +12,7 @@ import type { SignedIn } from "./session";
 import { bump } from "./stats";
 
 export type InviteRow = typeof schema.invites.$inferSelect;
-export type Failure = { ok?: false; error: string };
+export type Failure = { ok?: false; error: string; needsPayment?: boolean };
 export type Result<T = object> = ({ ok: true; error?: undefined } & T) | Failure;
 
 export const SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{1,48}[a-z0-9])?$/;
@@ -96,6 +96,13 @@ export async function setPublished(user: SignedIn, id: string, published: boolea
   const row = await manageableInvite(user, id);
   if (!row) return { error: "This invitation was not found." };
   if (published && row.takenDown) return { error: "This invitation was taken down and cannot be published." };
+  // Publishing needs a payment (server/payments.ts), once per invitation. Admins publishing on
+  // a host's behalf are not charged.
+  if (published && !row.published && !user.isAdmin) {
+    const [paid] = await getDb().select({ id: schema.payments.id }).from(schema.payments)
+      .where(and(eq(schema.payments.inviteId, id), eq(schema.payments.status, "paid"))).limit(1);
+    if (!paid) return { error: "Publishing needs a one-time payment.", needsPayment: true };
+  }
   await getDb().update(schema.invites).set({ published, updatedAt: new Date() }).where(eq(schema.invites.id, id));
   if (published && !row.published) await bump("invites_published");
   return { ok: true };

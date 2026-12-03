@@ -104,3 +104,19 @@ export const adminLog = sqliteTable("admin_log", {
   note: text("note"),
   createdAt: created(),
 }, (t) => [index("admin_log_created_idx").on(t.createdAt)]);
+
+// Payments for publishing an invitation: one paid row unlocks that invitation for good
+// (unpublishing and publishing again is free). `provider` is "test" (the built-in test
+// checkout, no money moves) until a real gateway such as Razorpay is added.
+export const payments = sqliteTable("payments", {
+  id: text("id").primaryKey(),
+  inviteId: text("invite_id").notNull().references(() => invites.id, { onDelete: "cascade" }),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  amount: integer("amount").notNull(), // in paise: 19900 is ₹199
+  currency: text("currency").notNull().default("INR"),
+  provider: text("provider").notNull(), // "test" now; "razorpay" later
+  status: text("status", { enum: ["created", "paid", "failed"] }).notNull().default("created"),
+  providerRef: text("provider_ref"), // the gateway's payment id
+  createdAt: created(),
+  paidAt: integer("paid_at", { mode: "timestamp_ms" }),
+}, (t) => [index("payments_invite_idx").on(t.inviteId), index("payments_user_idx").on(t.userId)]);
