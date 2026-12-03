@@ -1,0 +1,23 @@
+{
+  // The test deployment (deploy with: npm run deploy:test). Separate from wrangler.jsonc, the
+  // project's own live site: its own worker, database and address, on the tester's account.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "invitely-test",
+  "account_id": "9c911bd524afe6660bb7363ccb469051",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "d1_databases": [{ "binding": "DB", "database_name": "invitely-test-db", "database_id": "015ebb15-d293-4e6a-9b57-9de642fb345c", "migrations_dir": "drizzle" }],
+  // Photo uploads need R2, which is switched on once in the Cloudflare dashboard. Then add:
+  // "r2_buckets": [{ "binding": "UPLOADS", "bucket_name": "invitely-test-uploads" }],
+  // Not secret. Secrets (BETTER_AUTH_SECRET, ADMIN_EMAILS, TEST_LOGIN_PASSCODE) are set with
+  // `wrangler secret put <NAME> -c wrangler.test.jsonc`.
+  "vars": {
+    "BETTER_AUTH_URL": "https://invitely-test.invitelyloop-test.workers.dev"
+  },
+  "minify": true,
+  "observability": { "enabled": true }
+}

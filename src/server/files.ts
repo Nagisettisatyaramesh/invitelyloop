@@ -9,6 +9,9 @@ const TYPES = { jpg: "image/jpeg", png: "image/png", webp: "image/webp" } as con
 
 const bucket = () => getCloudflareContext().env.UPLOADS;
 
+// Whether this deployment has photo storage (R2). A test site can run without it.
+export const uploadsReady = () => Boolean(bucket());
+
 // The image's real type from its first bytes (never from the name or the browser's word).
 export function imageType(bytes: Uint8Array): keyof typeof TYPES | null {
   const at = (i: number, ...b: number[]) => b.every((v, j) => bytes[i + j] === v);
@@ -30,7 +33,7 @@ export async function putImage(bytes: Uint8Array): Promise<string | null> {
 
 export async function getImage(name: string): Promise<{ bytes: Uint8Array; type: string } | null> {
   const match = NAME.exec(name);
-  if (!match) return null;
+  if (!match || !uploadsReady()) return null;
   const object = await bucket().get(name);
   return object ? { bytes: new Uint8Array(await object.arrayBuffer()), type: TYPES[match[1] as keyof typeof TYPES] } : null;
 }

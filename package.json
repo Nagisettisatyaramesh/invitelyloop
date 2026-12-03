@@ -15,7 +15,8 @@
     "cf:build": "opennextjs-cloudflare build",
     "deploy": "node scripts/deploy.mjs",
     "db:migrate": "wrangler d1 migrations apply invite-loop --local",
-    "cf:types": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
+    "cf:types": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "deploy:test": "node scripts/deploy.mjs --config wrangler.test.jsonc"
   },
   "dependencies": {
     "@types/canvas-confetti": "^1.9.0",
