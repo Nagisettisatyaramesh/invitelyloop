@@ -38,3 +38,6 @@ next-env.d.ts
 /.wrangler/
 .dev.vars*
 *.local.txt
+
+# libSQL database file for local testing of the Vercel/VPS mode
+/.libsql-local/

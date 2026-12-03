@@ -1,16 +1,27 @@
 import "server-only";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { eq } from "drizzle-orm";
+import { getDb, schema, usingLibsql } from "./db";
 
-// Uploaded images (admins' card artwork), kept in the R2 bucket (the UPLOADS binding; emulated
-// locally by wrangler) and served at /files/<name>.
+// Uploaded images (admins' card artwork, hosts' photos), served at /files/<name>. Kept in the R2
+// bucket on Cloudflare (the UPLOADS binding; emulated locally by wrangler), and in the database
+// everywhere else (Vercel, a VPS), so no separate storage service is needed there.
 const NAME = /^[A-Za-z0-9]{24}\.(jpg|png|webp)$/;
 export const MAX_UPLOAD = 5 * 1024 * 1024;
 const TYPES = { jpg: "image/jpeg", png: "image/png", webp: "image/webp" } as const;
 
-const bucket = () => getCloudflareContext().env.UPLOADS;
+// The R2 bucket, when this deployment runs on Cloudflare with one.
+function bucket() {
+  if (usingLibsql()) return undefined;
+  try {
+    return getCloudflareContext().env.UPLOADS;
+  } catch {
+    return undefined;
+  }
+}
 
-// Whether this deployment has photo storage (R2). A test site can run without it.
-export const uploadsReady = () => Boolean(bucket());
+// Whether uploads can be kept: R2 on Cloudflare, or the database on any other host.
+export const uploadsReady = () => usingLibsql() || Boolean(bucket());
 
 // The image's real type from its first bytes (never from the name or the browser's word).
 export function imageType(bytes: Uint8Array): keyof typeof TYPES | null {
@@ -27,13 +38,23 @@ export async function putImage(bytes: Uint8Array): Promise<string | null> {
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
   const random = crypto.getRandomValues(new Uint8Array(24));
   const name = `${Array.from(random, (b) => alphabet[b % alphabet.length]).join("")}.${type}`;
-  await bucket().put(name, bytes, { httpMetadata: { contentType: TYPES[type] } });
+  const r2 = bucket();
+  if (r2) await r2.put(name, bytes, { httpMetadata: { contentType: TYPES[type] } });
+  else if (usingLibsql()) await getDb().insert(schema.uploads).values({ name, contentType: TYPES[type], data: Buffer.from(bytes) });
+  else return null;
   return `/files/${name}`;
 }
 
 export async function getImage(name: string): Promise<{ bytes: Uint8Array; type: string } | null> {
   const match = NAME.exec(name);
-  if (!match || !uploadsReady()) return null;
-  const object = await bucket().get(name);
-  return object ? { bytes: new Uint8Array(await object.arrayBuffer()), type: TYPES[match[1] as keyof typeof TYPES] } : null;
+  if (!match) return null;
+  const type = TYPES[match[1] as keyof typeof TYPES];
+  const r2 = bucket();
+  if (r2) {
+    const object = await r2.get(name);
+    return object ? { bytes: new Uint8Array(await object.arrayBuffer()), type } : null;
+  }
+  if (!usingLibsql()) return null;
+  const [row] = await getDb().select({ data: schema.uploads.data }).from(schema.uploads).where(eq(schema.uploads.name, name)).limit(1);
+  return row ? { bytes: new Uint8Array(row.data), type } : null;
 }

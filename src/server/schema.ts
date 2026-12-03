@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { blob, index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 // One SQLite schema for both places it runs: a local file in development (libsql) and
 // Cloudflare D1 in production. Migrations are generated from this file (npm run db:generate).
@@ -104,6 +104,15 @@ export const adminLog = sqliteTable("admin_log", {
   note: text("note"),
   createdAt: created(),
 }, (t) => [index("admin_log_created_idx").on(t.createdAt)]);
+
+// Uploaded images kept in the database, for hosts without R2 (Vercel, a VPS). Small: the studio
+// shrinks photos to at most 1600 px before uploading, and the server caps them at 5 MB.
+export const uploads = sqliteTable("uploads", {
+  name: text("name").primaryKey(), // <24 random characters>.<jpg|png|webp>, served at /files/<name>
+  contentType: text("content_type").notNull(),
+  data: blob("data", { mode: "buffer" }).notNull(),
+  createdAt: created(),
+});
 
 // Payments for publishing an invitation: one paid row unlocks that invitation for good
 // (unpublishing and publishing again is free). `provider` is "test" (the built-in test

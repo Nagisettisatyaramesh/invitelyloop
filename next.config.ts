@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
 // local emulation, the same ones `npm run preview` and the live worker use.
 // The page worker that `next dev` starts has no "dev" in its command line, so NODE_ENV is
 // checked too (it is "production" in every build).
-if (process.argv.includes("dev") || process.env.NODE_ENV === "development") initOpenNextCloudflareForDev();
+// With DATABASE_URL (libSQL: Vercel, a VPS) there are no Cloudflare bindings to emulate.
+if (!process.env.DATABASE_URL && (process.argv.includes("dev") || process.env.NODE_ENV === "development")) initOpenNextCloudflareForDev();
 
 export default nextConfig;
