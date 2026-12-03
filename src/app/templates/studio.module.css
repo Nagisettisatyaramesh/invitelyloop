@@ -210,3 +210,10 @@
 .removeFamily:hover { background: var(--ivory); color: var(--clay-dark); }
 .addFamily { display: inline-flex; align-items: center; gap: 6px; width: fit-content; min-height: 40px; font-size: .88rem; font-weight: 600; color: var(--clay-dark); }
 @media (max-width: 560px) { .familyRow { grid-template-columns: minmax(0, 1fr) auto; } .familyRow > label:first-child { grid-column: 1 / -1; } }
+
+/* The host's photos: small tiles with a caption and a remove button */
+.photoGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+.photoGrid li { position: relative; display: grid; gap: 6px; }
+.photoGrid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
+.photoGrid input { min-height: 36px; padding: 6px 8px; font-size: .8rem; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
+.photoGrid button { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #fffffff0; color: var(--clay-dark); box-shadow: 0 1px 4px #0003; }

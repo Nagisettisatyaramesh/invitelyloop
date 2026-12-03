@@ -51,6 +51,21 @@ export function familyLines(value: unknown): FamilyLine[] | null {
   return parsed.slice(0, 8).map((line) => ({ label: text(line?.label, 60), value: text(line?.value, 160) }));
 }
 
+// The host's own photos, when they chose to add some ("photosOn" = "yes"). Only pictures
+// uploaded to this site (/files/<random name>) are kept, at most twelve, with short captions.
+export const MAX_PHOTOS = 12;
+const UPLOADED = /^\/files\/[A-Za-z0-9]{24}\.(jpg|png|webp)$/;
+export type StudioPhoto = { url: string; caption: string };
+
+export function studioPhotos(value: unknown): StudioPhoto[] {
+  const parsed = decodeDraftJson(value);
+  if (!Array.isArray(parsed)) return [];
+  return parsed
+    .filter((p) => typeof p?.url === "string" && UPLOADED.test(p.url))
+    .slice(0, MAX_PHOTOS)
+    .map((p) => ({ url: p.url as string, caption: typeof p?.caption === "string" ? p.caption.slice(0, 120) : "" }));
+}
+
 // Music the host picked in the studio: none, the soft built-in tune, or a song from YouTube.
 export const MUSIC_CHOICES = ["none", "synth", "youtube"] as const;
 
@@ -127,6 +142,9 @@ export function applyTemplateDraft(config: InviteConfig, input: unknown): Invite
     music: config.extras.birthdaySurprise && typeof draft.surpriseMusic === "string"
       ? { ...config.music, source: draft.surpriseMusic === "yes" ? "synth" : "none" }
       : musicFromDraft(config, draft),
+    photos: draft.photosOn === "yes"
+      ? studioPhotos(draft.photos).map((p) => (p.caption.trim() ? { url: p.url, caption: p.caption.trim() } : { url: p.url }))
+      : draft.photosOn === "no" ? [] : config.photos,
     credits: (() => {
       const lines = familyLines(draft.families);
       return lines ? lines.filter((line) => line.label.trim() || line.value.trim()).map((line) => ({ label: line.label.trim(), value: line.value.trim() })) : config.credits;

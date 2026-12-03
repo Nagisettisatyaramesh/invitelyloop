@@ -16,7 +16,7 @@ import styles from "@/app/templates/studio.module.css";
 import { StudioQuickStart } from "./StudioQuickStart";
 import { DateTimeField } from "./DateTimeField";
 import { SecondLanguageFields } from "./SecondLanguageFields";
-import { StudioFamilyFields, StudioMusicFields, StudioVideoFields } from "./StudioMediaFields";
+import { StudioFamilyFields, StudioMusicFields, StudioPhotoFields, StudioVideoFields } from "./StudioMediaFields";
 import { readYouTube } from "@/lib/youtube";
 import shared from "@/app/landing.module.css";
 import { createInvite, saveInvite, setPublished } from "@/app/dashboard/actions";
@@ -346,6 +346,7 @@ export function TemplateStudio({ template, sample, signedIn, saved }: { template
               </label>
               {sample.credits.length > 0 || draft.families ? <StudioFamilyFields sample={sample} config={config} draft={draft} update={update} /> : null}
               <StudioMusicFields sample={sample} config={config} draft={draft} update={update} />
+              <StudioPhotoFields sample={sample} config={config} draft={draft} update={update} />
               <StudioVideoFields sample={sample} config={config} draft={draft} update={update} />
               <div className="grid gap-1.5">
                 {/* Same label style as the venue fields above; the hint and error sit underneath. */}
