@@ -28,3 +28,8 @@ scripts/e2e/
 /.vercel/
 /docs/
 skills-lock.json
+# Cloudflare build output and state, local test databases and access notes
+/.open-next/
+/.wrangler/
+/.libsql-local/
+*.local.txt
