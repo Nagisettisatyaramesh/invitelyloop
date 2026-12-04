@@ -5,7 +5,7 @@ import styles from "@/app/app.module.css";
 import { ActionButton } from "@/components/app/ActionButton";
 import { fullCatalog } from "@/server/catalog";
 import { requireAdmin } from "@/server/session";
-import { moveTemplate, setFeatured, setTemplateStatus } from "../actions";
+import { moveTemplate, setFeatured, setTemplateStatus } from "@/app/admin/actions";
 
 export const metadata: Metadata = { title: "Templates" };
 

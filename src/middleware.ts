@@ -42,11 +42,13 @@ export async function middleware(req: NextRequest) {
     return NextResponse.rewrite(url);
   }
 
-  // The dashboard and admin need a session. Without the cookie, go straight to sign-in; with
-  // one, every page checks the session itself (src/server/session.ts).
-  if ((pathname.startsWith("/dashboard") || pathname.startsWith("/admin")) && !hasSession(req)) {
+  // The dashboard and admin need a session. Without the cookie, go straight to sign-in (the
+  // admin area has its own, /admin/login); with one, every page checks the session itself
+  // (src/server/session.ts).
+  const adminArea = pathname.startsWith("/admin") && !pathname.startsWith("/admin/login");
+  if ((pathname.startsWith("/dashboard") || adminArea) && !hasSession(req)) {
     const url = req.nextUrl.clone();
-    url.pathname = "/login";
+    url.pathname = adminArea ? "/admin/login" : "/login";
     url.search = "";
     url.searchParams.set("next", pathname + search);
     return withHint(req, NextResponse.redirect(url));

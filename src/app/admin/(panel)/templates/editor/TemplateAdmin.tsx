@@ -10,7 +10,7 @@ import { LANGUAGES } from "@/lib/languages";
 import { MANDAPAM_ARTWORK_LABELS } from "@/lib/mandapam-artwork";
 import { EVENT_TYPES, type EventType } from "@/lib/types";
 import { slugify } from "@/lib/format";
-import { deleteTemplate, saveTemplate } from "../../actions";
+import { deleteTemplate, saveTemplate } from "@/app/admin/actions";
 
 export type StoredTemplate = { key: string; data: Record<string, unknown>; status: "live" | "hidden" | "draft"; baseKey: string | null };
 

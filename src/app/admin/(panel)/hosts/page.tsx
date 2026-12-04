@@ -4,8 +4,8 @@ import styles from "@/app/app.module.css";
 import { ActionButton } from "@/components/app/ActionButton";
 import { getDb, schema } from "@/server/db";
 import { requireAdmin } from "@/server/session";
-import { deleteHost, setAdmin, setBanned } from "../actions";
-import { Search } from "../Search";
+import { deleteHost, setAdmin, setBanned } from "@/app/admin/actions";
+import { Search } from "@/app/admin/Search";
 
 export const metadata: Metadata = { title: "Hosts" };
 

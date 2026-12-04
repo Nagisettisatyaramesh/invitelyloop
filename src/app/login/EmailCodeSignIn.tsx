@@ -3,9 +3,11 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import shared from "@/app/landing.module.css";
 import { authClient } from "@/lib/auth-client";
+import { isAdminEmail } from "@/app/admin/login/actions";
 
 // Sign in with an email and a 6-digit code sent to it (a new account is made the first time).
-export function EmailCodeSignIn({ next }: { next: string }) {
+// adminOnly (the admin sign-in): a code is only sent to an admin email.
+export function EmailCodeSignIn({ next, adminOnly = false }: { next: string; adminOnly?: boolean }) {
   const router = useRouter();
   const [step, setStep] = useState<"email" | "code">("email");
   const [email, setEmail] = useState("");
@@ -27,6 +29,11 @@ export function EmailCodeSignIn({ next }: { next: string }) {
     if (busy || wait > 0) return;
     setBusy(true);
     setError("");
+    if (adminOnly && !(await isAdminEmail(email).catch(() => false))) {
+      setBusy(false);
+      setError("That email is not an admin. Use an email listed in ADMIN_EMAILS.");
+      return;
+    }
     const { error } = await authClient.emailOtp.sendVerificationOtp({ email: email.trim().toLowerCase(), type: "sign-in" })
       .catch(() => ({ error: { message: "" } as { message?: string; status?: number } }));
     setBusy(false);
@@ -61,7 +68,7 @@ export function EmailCodeSignIn({ next }: { next: string }) {
   const field = { borderColor: "var(--line-2)" };
   return step === "email" ? (
     <form onSubmit={send} className="grid gap-2">
-      <label htmlFor="signin-email" className="text-sm font-medium">Email</label>
+      <label htmlFor="signin-email" className="text-sm font-medium">{adminOnly ? "Admin email" : "Email"}</label>
       <input id="signin-email" type="email" required autoComplete="email" autoFocus value={email} onChange={(e) => setEmail(e.target.value)}
         placeholder="you@gmail.com" className="rounded-md border px-3 py-2" style={field} />
       <button type="submit" className={shared.primary} disabled={busy || wait > 0}>{busy ? "Sending…" : "Email me a code"}</button>

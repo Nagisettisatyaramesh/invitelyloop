@@ -1,6 +1,6 @@
 import "server-only";
 import { headers } from "next/headers";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { cache } from "react";
 import { getAuth } from "./auth";
 
@@ -21,9 +21,10 @@ export async function requireUser(next: string): Promise<SignedIn> {
   return user;
 }
 
-// For admin pages: anyone else sees "not found", so the admin area is not even confirmed.
+// For admin pages: anyone who is not signed in as an admin goes to the admin sign-in
+// (/admin/login), separate from the hosts' sign-in, which also works while a host is signed in.
 export async function requireAdmin(next: string): Promise<SignedIn> {
-  const user = await requireUser(next);
-  if (!user.isAdmin) notFound();
+  const user = await currentUser();
+  if (!user?.isAdmin) redirect(`/admin/login?next=${encodeURIComponent(next)}`);
   return user;
 }

@@ -47,6 +47,12 @@ async function signIn(request: NextRequest, rawEmail: string, makeAdmin: boolean
   return response;
 }
 
+// An existing account an admin made admin in the admin area (role "admin").
+async function isAdminAccount(email: string): Promise<boolean> {
+  const [row] = await getDb().select({ role: schema.user.role }).from(schema.user).where(eq(schema.user.email, email.trim().toLowerCase())).limit(1);
+  return row?.role === "admin";
+}
+
 const adminEmails = () => new Set((process.env.ADMIN_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean));
 
 export async function GET(request: NextRequest) {
@@ -61,15 +67,20 @@ export async function POST(request: NextRequest) {
   const email = String(form?.get("email") ?? "");
   const next = form?.get("next") ? String(form.get("next")) : null;
   const local = process.env.E2E_LOGIN === "on" && LOCAL_HOST.test(request.headers.get("host") ?? "");
+  // From the admin sign-in (/admin/login): only admins may sign in there.
+  const adminSignIn = form?.get("admin") === "1";
+  const back = (error: string) => {
+    const url = new URL(adminSignIn ? "/admin/login" : "/login", request.url);
+    url.searchParams.set("error", error);
+    if (next) url.searchParams.set("next", safeNext(next));
+    return NextResponse.redirect(url, 303);
+  };
   if (!local) {
     if (!passcodeLoginEnabled()) return notFound();
     // Spaces copied around the passcode by accident do not count.
-    if (!samePasscode(String(form?.get("passcode") ?? "").trim(), process.env.TEST_LOGIN_PASSCODE!.trim())) {
-      const back = new URL("/login", request.url);
-      back.searchParams.set("error", "passcode");
-      if (next) back.searchParams.set("next", safeNext(next));
-      return NextResponse.redirect(back, 303);
-    }
+    if (!samePasscode(String(form?.get("passcode") ?? "").trim(), process.env.TEST_LOGIN_PASSCODE!.trim())) return back("passcode");
   }
-  return signIn(request, email, adminEmails().has(email.trim().toLowerCase()), next);
+  const listed = adminEmails().has(email.trim().toLowerCase());
+  if (adminSignIn && !listed && !(await isAdminAccount(email))) return back("not_admin");
+  return signIn(request, email, listed, next);
 }

@@ -9,7 +9,6 @@ import { GoogleButton } from "./GoogleButton";
 import { localTestLoginEnabled, passcodeLoginEnabled } from "@/server/test-login";
 import { emailSignInEnabled } from "@/server/mail";
 import { EmailCodeSignIn } from "./EmailCodeSignIn";
-import { switchAccount } from "./actions";
 
 // Reads the database (and the visitor's session): rendered per request, never at build.
 export const dynamic = "force-dynamic";
@@ -23,27 +22,9 @@ const ERRORS: Record<string, string> = {
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string; deleted?: string }> }) {
   const { next: rawNext, error, deleted } = await searchParams;
   const next = safeNext(rawNext);
+  // The admin area has its own sign-in.
+  if (next.startsWith("/admin")) redirect(`/admin/login?next=${encodeURIComponent(next)}`);
   const user = await currentUser();
-  // Signed in as a host but asking for the admin area: say so, and offer to switch accounts,
-  // instead of sending them on to a page that answers "not found".
-  if (user && next.startsWith("/admin") && !user.isAdmin) {
-    return (
-      <div className={shared.page}>
-        <AppHeader user={user} />
-        <main className={styles.signIn}>
-          <div className={styles.signInCard}>
-            <h1>Admin sign in</h1>
-            <p>You are signed in as <strong>{user.email}</strong>, which is not an admin account.</p>
-            <form action={switchAccount}>
-              <input type="hidden" name="next" value={next} />
-              <button type="submit" className={shared.primary}>Sign out and sign in as an admin</button>
-            </form>
-            <small>Admins are the emails listed in ADMIN_EMAILS.</small>
-          </div>
-        </main>
-      </div>
-    );
-  }
   if (user) redirect(next);
   // Email + code is the sign-in. The passcode test sign-in is only a fallback for a deployment
   // that cannot send email yet; the localhost test sign-in stays for development.

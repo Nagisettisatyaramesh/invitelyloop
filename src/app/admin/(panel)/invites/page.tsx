@@ -8,8 +8,8 @@ import { displayTitle } from "@/lib/themes";
 import type { EventType } from "@/lib/types";
 import { getDb, schema } from "@/server/db";
 import { requireAdmin } from "@/server/session";
-import { adminDeleteInvite, setTakenDown } from "../actions";
-import { Search } from "../Search";
+import { adminDeleteInvite, setTakenDown } from "@/app/admin/actions";
+import { Search } from "@/app/admin/Search";
 
 export const metadata: Metadata = { title: "Invitations" };
 
