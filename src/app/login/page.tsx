@@ -7,6 +7,8 @@ import { googleConfigured } from "@/server/auth-options";
 import { currentUser } from "@/server/session";
 import { GoogleButton } from "./GoogleButton";
 import { localTestLoginEnabled, passcodeLoginEnabled } from "@/server/test-login";
+import { emailSignInEnabled } from "@/server/mail";
+import { EmailCodeSignIn } from "./EmailCodeSignIn";
 
 // Reads the database (and the visitor's session): rendered per request, never at build.
 export const dynamic = "force-dynamic";
@@ -21,8 +23,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const { next: rawNext, error, deleted } = await searchParams;
   const next = safeNext(rawNext);
   if (await currentUser()) redirect(next);
-  const hosted = passcodeLoginEnabled() && !localTestLoginEnabled();
-  const testLogin = localTestLoginEnabled() || passcodeLoginEnabled();
+  // Email + code is the sign-in. The passcode test sign-in is only a fallback for a deployment
+  // that cannot send email yet; the localhost test sign-in stays for development.
+  const emailCodes = emailSignInEnabled();
+  const hosted = passcodeLoginEnabled() && !localTestLoginEnabled() && !emailCodes;
+  const testLogin = localTestLoginEnabled() || hosted;
   const message = error ? ERRORS[error.toLowerCase()] ?? ERRORS[error.toLowerCase().includes("ban") ? "banned" : ""] ?? "Sign-in did not work. Please try again." : "";
   return (
     <div className={shared.page}>
@@ -33,9 +38,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <p>Save your invitations, publish them at their own address, and come back to edit them any time.</p>
           {deleted && !message && <p className={styles.notice} role="status">Your account and its invitations were deleted.</p>}
           {message && <p className={styles.error} role="alert">{message}</p>}
-          {googleConfigured()
-            ? <GoogleButton next={next} />
-            : !testLogin && <p className={styles.error} role="alert">Google sign-in is not set up on this server yet (GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET).</p>}
+          {emailCodes && <EmailCodeSignIn next={next} />}
+          {googleConfigured() && <GoogleButton next={next} />}
+          {!emailCodes && !googleConfigured() && !testLogin && (
+            <p className={styles.error} role="alert">Sign-in is not set up on this server yet: add the SMTP settings (email codes) or GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.</p>
+          )}
           <small>A new account is made the first time you sign in. We only use your name and email address.</small>
           {/* Test sign-in without Google: on this computer (E2E_LOGIN=on, localhost only), or on a
               hosted test deployment with the TEST_LOGIN_PASSCODE secret (see api/test-login). */}

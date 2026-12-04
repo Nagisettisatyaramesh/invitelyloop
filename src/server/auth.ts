@@ -1,14 +1,31 @@
 import "server-only";
 import { betterAuth } from "better-auth";
-import { admin } from "better-auth/plugins";
+import { admin, emailOTP } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
 import { authOptions } from "./auth-options";
 import { getDb } from "./db";
+import { sendSignInCode } from "./mail";
 
-// Google sign-in for hosts, and the admin plugin (roles, bans, ending sessions).
-// nextCookies lets server actions set the session cookie; it must come last.
+// Sign-in for hosts: Google, and a 6-digit code sent by email (emailOTP: a new account is made
+// the first time). The admin plugin handles roles, bans and ending sessions. nextCookies lets
+// server actions set the session cookie; it must come last.
 function create() {
-  return betterAuth({ ...authOptions(), plugins: [admin(), nextCookies()] });
+  return betterAuth({
+    ...authOptions(),
+    plugins: [
+      admin(),
+      emailOTP({
+        otpLength: 6,
+        expiresIn: 10 * 60, // seconds
+        allowedAttempts: 5, // then the code stops working and a new one must be sent
+        storeOTP: "hashed", // only a hash of the code is kept in the database
+        async sendVerificationOTP({ email, otp }) {
+          await sendSignInCode(email, otp);
+        },
+      }),
+      nextCookies(),
+    ],
+  });
 }
 
 export type Auth = ReturnType<typeof create>;
