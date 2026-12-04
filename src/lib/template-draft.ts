@@ -163,7 +163,9 @@ export function applyTemplateDraft(config: InviteConfig, input: unknown): Invite
       ...config.venue, name: venue, line1, line2, mapsUrl: map ?? fallbackMap,
       embedMap: typeof draft.embedMap === "string" ? draft.embedMap === "yes" : config.venue.embedMap,
     },
-    schedule: [...schedule, ...addedFunctions],
+    // The host's own functions replace the design's sample ceremonies; with none added (or none
+    // named yet), the design's ceremonies stay.
+    schedule: addedFunctions.length ? addedFunctions : schedule,
   };
 }
 

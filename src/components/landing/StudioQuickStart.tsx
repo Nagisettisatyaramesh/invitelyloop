@@ -43,6 +43,11 @@ export function StudioQuickStart({ sample, twoNames, draft, update, onDetails }:
       <label className={styles.checkbox}><input type="checkbox" checked={draft.surpriseMusic !== "no"} onChange={event => update("surpriseMusic", event.target.checked ? "yes" : "no")} /> Include opening music</label>
     </> : <fieldset className={styles.quickFunctions}>
       <legend>Add functions</legend>
+      <p style={{ fontSize: ".85rem", color: "var(--ink-2)", margin: "0 0 4px" }}>
+        {functions.some((f) => f.title.trim())
+          ? "Only the functions you add here are shown on your invitation."
+          : "Add your own functions (Haldi, Mehendi, Reception…). Once you add one, only yours are shown instead of the sample ones."}
+      </p>
       {functions.map((item, index) => <div key={item.id} className={styles.quickFunction}>
         <button type="button" className={styles.removeFunction} aria-label={`Remove function ${index + 1}`} onClick={() => update("functions", JSON.stringify(functions.filter((_, i) => i !== index)))}><X size={17} /></button>
         <label className="field">Function name<input maxLength={120} value={item.title} onChange={event => editFunction(index, { title: event.target.value })} /></label>
